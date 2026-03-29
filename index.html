@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Range — Παιχνίδι για την Παρέα</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --ink:#1a1a2e;
+  --paper:#faf8f3;
+  --card:#ffffff;
+  --border:#e2ddd5;
+  --border2:#c8c0b5;
+  --gold:#c9963a;
+  --gold2:#e8b84b;
+  --red:#c0392b;
+  --green:#1e7d4b;
+  --blue:#2563a8;
+  --muted:#888070;
+  --radius:10px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:28px 16px 60px;
+}
+
+/* ── HEADER ── */
+.logo{
+  font-family:'Playfair Display',serif;
+  font-size:2.6rem;
+  font-weight:900;
+  color:var(--ink);
+  letter-spacing:-0.03em;
+  text-align:center;
+  line-height:1;
+}
+.logo em{color:var(--gold);font-style:normal}
+.tagline{
+  font-size:0.62rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+  text-align:center;
+  margin:6px 0 32px;
+}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  width:100%;
+  box-shadow:var(--shadow);
+}
+.card+.card{margin-top:14px}
+.card-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.05rem;
+  font-weight:700;
+  color:var(--ink);
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+
+/* ── INPUTS ── */
+label{
+  display:block;
+  font-size:0.65rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+input[type=text],input[type=number],select,textarea{
+  width:100%;
+  background:var(--paper);
+  border:1px solid var(--border2);
+  border-radius:7px;
+  color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:0.85rem;
+  padding:10px 13px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+  margin-bottom:13px;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,150,58,0.15);
+}
+textarea{resize:vertical;min-height:72px;margin-bottom:13px}
+.field{margin-bottom:13px}
+.field input,.field select,.field textarea{margin-bottom:0}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:var(--ink);color:var(--paper);
+  border:1px solid transparent;
+  border-radius:8px;
+  padding:11px 20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:500;
+  font-size:0.8rem;
+  cursor:pointer;
+  transition:all .18s;
+  width:100%;
+  letter-spacing:0.04em;
+}
+.btn:hover{background:#2d2d4a;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.btn:active{transform:translateY(0);box-shadow:none}
+.btn.gold{background:var(--gold);color:#fff;border-color:var(--gold)}
+.btn.gold:hover{background:#b5852f}
+.btn.outline{background:transparent;color:var(--ink);border-color:var(--border2)}
+.btn.outline:hover{background:var(--paper);border-color:var(--ink)}
+.btn.green{background:var(--green);color:#fff}
+.btn.green:hover{background:#185c38}
+.btn.red{background:var(--red);color:#fff}
+.btn.red:hover{background:#a93226}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-row{display:flex;gap:10px}
+.btn-row .btn{flex:1}
+
+/* ── SCREENS ── */
+.screen{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:0}
+.screen.wide{max-width:720px}
+.hidden{display:none!important}
+
+/* ── LOBBY ── */
+.room-code{
+  font-family:'Playfair Display',serif;
+  font-size:3rem;
+  font-weight:900;
+  letter-spacing:0.35em;
+  color:var(--gold);
+  text-align:center;
+  padding:18px;
+  background:var(--paper);
+  border-radius:8px;
+  border:2px dashed var(--gold);
+  cursor:pointer;
+  transition:border-color .2s;
+  margin:8px 0;
+}
+.room-code:hover{border-color:var(--ink)}
+
+.players-wrap{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.player-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--paper);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:5px 13px;
+  font-size:0.75rem;
+}
+.player-chip.host{border-color:var(--gold);background:#fffbf0}
+.pip{width:7px;height:7px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* ── QUESTION SCREEN ── */
+.q-header{
+  display:flex;justify-content:space-between;align-items:center;
+  width:100%;margin-bottom:10px;
+  font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);text-transform:uppercase;
+}
+.q-box{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-left:4px solid var(--gold);
+  border-radius:var(--radius);
+  padding:24px;
+  width:100%;
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.q-category{
+  font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.q-text{
+  font-family:'Playfair Display',serif;
+  font-size:1.25rem;
+  font-weight:700;
+  line-height:1.45;
+  color:var(--ink);
+}
+
+/* timer */
+.timer-wrap{margin:14px 0 4px;position:relative}
+.timer-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.timer-fill{height:100%;background:var(--gold);border-radius:3px;transition:width 1s linear}
+.timer-fill.warn{background:var(--red)}
+.timer-num{font-size:0.72rem;color:var(--muted);text-align:right;margin-top:4px}
+
+/* answer input */
+.range-input{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.range-input input{flex:1;margin-bottom:0}
+.range-dash{color:var(--muted);font-size:1.1rem;flex-shrink:0}
+.answer-hint{font-size:0.7rem;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.submitted-badge{
+  text-align:center;padding:12px;
+  background:#f0faf4;border:1px solid var(--green);border-radius:8px;
+  color:var(--green);font-size:0.8rem;margin-top:6px;
+}
+.answers-tally{
+  text-align:center;padding:8px;
+  font-size:0.75rem;color:var(--muted);
+  border-top:1px solid var(--border);margin-top:10px;
+}
+
+/* ── VIZ BAR ── */
+.viz-container{
+  position:relative;height:80px;margin:14px 0;
+  background:var(--paper);border-radius:8px;border:1px solid var(--border);
+  overflow:visible;
+}
+.viz-inner{position:relative;height:100%;overflow:hidden;border-radius:8px}
+.viz-correct-line{
+  position:absolute;top:0;bottom:0;width:2px;
+  background:var(--gold);z-index:5;
+}
+.viz-correct-label{
+  position:absolute;bottom:calc(100% + 3px);
+  transform:translateX(-50%);
+  font-size:0.6rem;color:var(--gold);white-space:nowrap;font-weight:500;
+}
+.viz-segment{
+  position:absolute;top:10px;bottom:10px;
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:0.6rem;font-weight:500;overflow:hidden;padding:0 3px;
+  transition:opacity .2s;cursor:default;
+  white-space:nowrap;
+}
+.viz-segment-label{
+  position:absolute;top:calc(100% + 4px);
+  left:50%;transform:translateX(-50%);
+  font-size:0.58rem;color:var(--muted);white-space:nowrap;
+}
+
+/* ── RESULT CARDS ── */
+.result-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.result-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--paper);
+}
+.result-row.exact{border-color:var(--gold);background:#fffdf5}
+.result-row.inrange{border-color:var(--green);background:#f5fdf8}
+.result-row.wrong{opacity:.6}
+.rr-pts{
+  font-family:'Playfair Display',serif;
+  font-size:1.4rem;font-weight:900;
+  min-width:30px;text-align:center;
+}
+.pts-5{color:var(--gold)}
+.pts-3{color:var(--blue)}
+.pts-1{color:var(--green)}
+.pts-0{color:var(--muted)}
+.rr-info{flex:1;min-width:0}
+.rr-name{font-size:0.82rem;font-weight:500;margin-bottom:2px}
+.rr-range{font-size:0.67rem;color:var(--muted)}
+.rr-badge{
+  font-size:0.6rem;letter-spacing:0.08em;text-transform:uppercase;
+  padding:3px 9px;border-radius:10px;flex-shrink:0;
+}
+.badge-exact{background:#fff8e6;color:var(--gold);border:1px solid var(--gold)}
+.badge-best{background:#edf5ff;color:var(--blue);border:1px solid var(--blue)}
+.badge-ok{background:#edfaf3;color:var(--green);border:1px solid var(--green)}
+.badge-wrong{background:#fef2f2;color:var(--red);border:1px solid #fca5a5}
+
+/* ── LEADERBOARD ── */
+.lb-list{display:flex;flex-direction:column;gap:7px}
+.lb-row{
+  display:flex;align-items:center;gap:12px;
+  padding:11px 14px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--paper);
+  transition:transform .3s ease;
+}
+.lb-row.me{border-color:var(--gold);background:#fffdf5}
+.lb-rank{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;
+  color:var(--muted);width:26px;text-align:center;flex-shrink:0;
+}
+.lb-rank.r1{color:#c9a227}
+.lb-rank.r2{color:#9b9b9b}
+.lb-rank.r3{color:#a0522d}
+.lb-name{flex:1;font-size:0.82rem}
+.lb-score{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;color:var(--ink);
+}
+.lb-delta{font-size:0.68rem;color:var(--green);margin-left:4px}
+
+/* ── ADD QUESTION PANEL ── */
+.add-q-panel{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;width:100%;
+  box-shadow:var(--shadow);margin-top:14px;
+}
+.add-q-title{font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+
+/* ── GAME OVER ── */
+.winner-banner{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;font-weight:900;color:var(--gold);
+  text-align:center;margin-bottom:6px;
+  animation:shimmer 2s ease-in-out infinite alternate;
+}
+@keyframes shimmer{from{opacity:1}to{opacity:.6}}
+.winner-sub{font-size:0.75rem;color:var(--muted);text-align:center;margin-bottom:20px}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--paper);
+  border-radius:8px;padding:10px 20px;
+  font-size:0.78rem;z-index:999;
+  opacity:0;transition:opacity .3s;pointer-events:none;
+  white-space:nowrap;
+}
+.toast.show{opacity:1}
+
+/* ── STATUS ── */
+.status-note{
+  text-align:center;font-size:0.75rem;color:var(--muted);
+  padding:10px 0;line-height:1.6;
+}
+.divider{
+  width:100%;display:flex;align-items:center;gap:10px;
+  color:var(--muted);font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;
+  margin:10px 0;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── TOP SCORES BAR ── */
+.top-bar{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:8px;
+}
+.top-chip{
+  display:flex;align-items:center;gap:6px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:4px 12px;
+  font-size:0.7rem;
+}
+.top-chip.me{border-color:var(--gold)}
+.top-chip-score{font-weight:500;color:var(--gold)}
+
+/* ── DB PANEL ── */
+.db-list{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;padding:2px}
+.db-item{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border:1px solid var(--border);border-radius:7px;
+  background:var(--paper);font-size:0.73rem;line-height:1.5;
+}
+.db-item-text{flex:1;min-width:0}
+.db-item-meta{font-size:0.62rem;color:var(--muted);margin-top:2px}
+.db-item-del{
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);font-size:0.8rem;padding:2px 4px;
+  transition:color .2s;flex-shrink:0;margin-top:1px;
+}
+.db-item-del:hover{color:var(--red)}
+
+.tab-bar{display:flex;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{
+  padding:8px 16px;font-size:0.72rem;letter-spacing:0.08em;
+  cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;
+  transition:all .2s;margin-bottom:-1px;
+}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="logo"><em>Range</em></div>
+<div class="tagline">Το παιχνίδι εκτίμησης για την παρέα</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- ════════════════════════════════════
+     SCREEN: LOBBY
+════════════════════════════════════ -->
+<div id="screen-lobby" class="screen">
+  <div class="card" style="width:100%">
+    <div class="card-title">Καλώς ήρθες!</div>
+
+    <div class="tab-bar">
+      <div class="tab active" onclick="lobbyTab('play')">▶ Παίξε</div>
+      <div class="tab" onclick="lobbyTab('questions')">📚 Ερωτήσεις</div>
+    </div>
+
+    <div id="lobby-play">
+      <div class="field">
+        <label>Όνομα παίκτη</label>
+        <input type="text" id="player-name" placeholder="Πώς σε λένε;" maxlength="20">
+      </div>
+      <div class="btn-row">
+        <button class="btn gold" onclick="goHostSetup()">🏠 Νέο Δωμάτιο</button>
+        <button class="btn outline" onclick="toggleJoin()">🔑 Είσοδος</button>
+      </div>
+      <div id="join-panel" class="hidden" style="margin-top:12px">
+        <div class="divider">Κωδικός Δωματίου</div>
+        <div class="field">
+          <input type="text" id="join-code" placeholder="π.χ. WXYZ" maxlength="6"
+            style="text-transform:uppercase;letter-spacing:.25em;font-size:1.1rem;text-align:center;margin:0">
+        </div>
+        <button class="btn green" onclick="joinRoom()" style="margin-top:8px">Είσοδος →</button>
+      </div>
+    </div>
+
+    <div id="lobby-questions" class="hidden">
+      <div class="add-q-title">Πρόσθεσε τη δική σου ερώτηση στη βάση</div>
+      <div class="field">
+        <label>Κατηγορία</label>
+        <input type="text" id="nq-cat" placeholder="π.χ. Γεωγραφία" maxlength="30">
+      </div>
+      <div class="field">
+        <label>Ερώτηση</label>
+        <textarea id="nq-text" placeholder="Πόσο είναι... ;"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div class="field" style="flex:2">
+          <label>Σωστή Απάντηση</label>
+          <input type="number" id="nq-answer" placeholder="π.χ. 330">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Απόκλιση ±</label>
+          <input type="number" id="nq-tol" placeholder="π.χ. 5">
+        </div>
+        <div class="field" style="flex:1">
+          <label>Μονάδα</label>
+          <input type="text" id="nq-unit" placeholder="μέτρα" maxlength="12">
+        </div>
+      </div>
+      <button class="btn gold" onclick="submitNewQuestion()">+ Προσθήκη Ερώτησης</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: HOST SETUP
+════════════════════════════════════ -->
+<div id="screen-host-setup" class="screen hidden">
+  <div class="card" style="width:100%">
+    <div class="card-title">⚙ Ρυθμίσεις Δωματίου</div>
+
+    <div class="field">
+      <label>Τρόπος τερματισμού</label>
+      <select id="end-mode" onchange="toggleEndMode()">
+        <option value="rounds">Αριθμός γύρων</option>
+        <option value="points">Πόντοι νίκης</option>
+      </select>
+    </div>
+    <div id="rounds-field" class="field">
+      <label>Αριθμός γύρων</label>
+      <input type="number" id="num-rounds" value="6" min="1" max="30">
+    </div>
+    <div id="points-field" class="field hidden">
+      <label>Πόντοι για νίκη</label>
+      <input type="number" id="win-points" value="20" min="5" max="200">
+    </div>
+    <div class="field">
+      <label>Χρόνος ανά ερώτηση (δευτερόλεπτα)</label>
+      <input type="number" id="q-time" value="60" min="15" max="180">
+    </div>
+
+    <div class="status-note" id="q-db-info">Φόρτωση ερωτήσεων από βάση...</div>
+
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn outline" onclick="showScreen('screen-lobby')">← Πίσω</button>
+      <button class="btn gold" onclick="createRoom()" id="create-btn" disabled>Δημιουργία →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: WAITING ROOM
+════════════════════════════════════ -->
+<div id="screen-waiting" class="screen hidden">
+  <div class="card" style="width:100%;text-align:center">
+    <div class="card-title">Αναμονή Παικτών</div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-bottom:8px">Μοιράσου τον κωδικό:</div>
+    <div class="room-code" id="display-room-code" onclick="copyCode()" title="Κλικ για αντιγραφή">----</div>
+    <div style="font-size:0.62rem;color:var(--muted);margin-bottom:18px">κλικ για αντιγραφή</div>
+
+    <div style="font-size:0.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Παίκτες</div>
+    <div class="players-wrap" id="waiting-players"></div>
+
+    <div style="margin-top:20px" id="host-start-wrap">
+      <button class="btn gold" id="start-btn" onclick="startGame()" disabled>Έναρξη Παιχνιδιού</button>
+      <div class="status-note" id="start-note">Χρειάζονται τουλάχιστον 2 παίκτες</div>
+    </div>
+    <div class="status-note hidden" id="guest-wait-note">⏳ Αναμονή για τον host να ξεκινήσει...</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: GAME
+════════════════════════════════════ -->
+<div id="screen-game" class="screen wide hidden">
+
+  <div class="top-bar" id="top-bar"></div>
+
+  <div class="q-header" style="width:100%">
+    <span id="round-label">Γύρος 1</span>
+    <span id="progress-label"></span>
+  </div>
+
+  <!-- Question box -->
+  <div class="q-box" style="width:100%">
+    <div class="q-category" id="q-category">—</div>
+    <div class="q-text" id="q-text">Φορτώνεται...</div>
+    <div class="timer-wrap">
+      <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+      <div class="timer-num" id="timer-num">60</div>
+    </div>
+  </div>
+
+  <!-- Answer input -->
+  <div class="card" id="answer-card" style="width:100%">
+    <div class="card-title">Η απάντησή σου</div>
+    <div class="answer-hint">Δώσε εύρος. Για ακριβή απάντηση βάλε την ίδια τιμή και στα δύο πεδία.</div>
+    <div class="range-input">
+      <div style="flex:1">
+        <label>Από</label>
+        <input type="number" id="ans-min" placeholder="300" oninput="updateRangeDisplay()">
+      </div>
+      <div class="range-dash">—</div>
+      <div style="flex:1">
+        <label>Έως</label>
+        <input type="number" id="ans-max" placeholder="360" oninput="updateRangeDisplay()">
+      </div>
+    </div>
+    <div id="range-preview" class="hidden" style="
+      background:var(--paper);border:1px solid var(--border2);border-radius:8px;
+      padding:10px 14px;margin-bottom:12px;font-size:0.82rem;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span style="color:var(--muted)">Εύρος σου:</span>
+      <strong id="range-preview-text" style="color:var(--gold);font-size:1rem;letter-spacing:0.02em"></strong>
+      <span id="range-preview-span" style="color:var(--muted);font-size:0.72rem"></span>
+    </div>
+    <button class="btn green" onclick="submitAnswer()" id="submit-btn">Κατάθεση Απάντησης ✓</button>
+    <div class="submitted-badge hidden" id="submitted-msg">✓ Καταχωρήθηκε! Αναμονή για τους άλλους...</div>
+    <div class="answers-tally hidden" id="answers-tally">0 / 0 απαντήσεις</div>
+  </div>
+
+  <!-- Host control -->
+  <div class="card hidden" id="host-ctrl" style="width:100%">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div class="answers-tally" id="host-tally" style="padding:0">Αναμονή απαντήσεων...</div>
+      <button class="btn red" onclick="revealAnswers()" style="width:auto;padding:9px 16px;flex-shrink:0">Αποκάλυψη</button>
+    </div>
+  </div>
+
+  <!-- Round results -->
+  <div id="round-results" class="hidden" style="width:100%">
+    <div class="card">
+      <div class="card-title">Αποτελέσματα Γύρου</div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px">
+        Σωστή απάντηση: <strong id="correct-display" style="color:var(--gold)"></strong>
+        <span id="tolerance-display" style="color:var(--muted)"></span>
+      </div>
+      <div class="viz-container" id="viz-container">
+        <div class="viz-inner" id="viz-inner"></div>
+      </div>
+      <div class="result-list" id="result-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏆 Κατάταξη</div>
+      <div class="lb-list" id="mid-lb"></div>
+      <div id="host-next-wrap" class="hidden" style="margin-top:14px">
+        <button class="btn gold" onclick="nextRound()">Επόμενος Γύρος →</button>
+      </div>
+      <div class="status-note hidden" id="guest-next-note">⏳ Αναμονή για τον host...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: FINAL
+════════════════════════════════════ -->
+<div id="screen-results" class="screen hidden">
+  <div class="winner-banner" id="winner-banner">🏆 Νικητής!</div>
+  <div class="winner-sub" id="winner-sub"></div>
+  <div class="card" style="width:100%">
+    <div class="card-title">Τελική Κατάταξη</div>
+    <div class="lb-list" id="final-lb"></div>
+  </div>
+  <div id="host-restart-wrap" class="hidden" style="margin-top:14px;width:100%;max-width:400px">
+    <button class="btn gold" onclick="restartGame()" style="margin-bottom:10px">🔄 Παίξτε Ξανά (ίδιοι παίκτες)</button>
+    <button class="btn outline" onclick="playAgain()">🏠 Νέο Παιχνίδι</button>
+  </div>
+  <div id="guest-restart-wrap" class="hidden" style="margin-top:14px;width:100%;max-width:400px">
+    <div class="status-note" id="guest-restart-note">⏳ Αναμονή για τον host...</div>
+    <button class="btn outline" onclick="playAgain()" style="margin-top:10px">🏠 Έξοδος</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+// ── BUILT-IN QUESTIONS (fallback + initial seed) ──
+const BUILTIN_QUESTIONS = [
+  // ── ΓΕΩΓΡΑΦΙΑ ──
+  {q:"Ποιο είναι το ύψος του Πύργου του Άιφελ σε μέτρα;",answer:330,tolerance:5,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Ποιο είναι το ύψος του Όρους Έβερεστ σε μέτρα;",answer:8849,tolerance:20,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος είναι η Διώρυγα του Σουέζ;",answer:193,tolerance:5,unit:"km",category:"Γεωγραφία"},
+  {q:"Ποιο είναι το εμβαδόν της Ελλάδας σε km²;",answer:131957,tolerance:2000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα χιλιόμετρα είναι η απόσταση Αθήνας - Θεσσαλονίκης;",answer:501,tolerance:10,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα είναι το βάθος της Λίμνης Βαϊκάλης;",answer:1642,tolerance:30,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα χιλιόμετρα είναι το Σινικό Τείχος;",answer:21196,tolerance:500,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα εκατομμύρια κυβικά km νερό έχουν οι ωκεανοί;",answer:1335,tolerance:30,unit:"εκ. km³",category:"Γεωγραφία"},
+  {q:"Ποιο είναι το εμβαδόν της Ρωσίας σε εκ. km²;",answer:17.1,tolerance:0.3,unit:"εκ. km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει το Άγαλμα της Ελευθερίας (χωρίς βάση);",answer:46,tolerance:2,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η επιφάνεια της Μεσογείου;",answer:2500000,tolerance:100000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει το Κιλιμάντζαρο;",answer:5895,tolerance:30,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο Αμαζόνιος;",answer:6992,tolerance:100,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο Νείλος;",answer:6650,tolerance:100,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Σαχάρα;",answer:9200000,tolerance:200000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα βάθος έχει η Νεκρά Θάλασσα;",answer:304,tolerance:20,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Ποιο είναι το εμβαδόν της Αυστραλίας σε εκ. km²;",answer:7.69,tolerance:0.1,unit:"εκ. km²",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Κρήτη;",answer:8336,tolerance:100,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει το Μον Μπλαν;",answer:4808,tolerance:10,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει ο Όλυμπος;",answer:2918,tolerance:10,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km² έχει η Κύπρος;",answer:9251,tolerance:100,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει η Διώρυγα του Παναμά;",answer:82,tolerance:3,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα βάθος έχει ο βαθύτερος ωκεανός (Τάφρος Μαριανών);",answer:11034,tolerance:100,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Ποιο είναι το εμβαδόν της Αφρικής σε εκ. km²;",answer:30.37,tolerance:0.5,unit:"εκ. km²",category:"Γεωγραφία"},
+  {q:"Πόσα km² έχει η Σαρδηνία;",answer:24090,tolerance:300,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει ο Βεζούβιος;",answer:1281,tolerance:20,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει η ακτογραμμή της Ελλάδας;",answer:13676,tolerance:300,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η λίμνη Βικτώρια;",answer:68870,tolerance:1000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο ποταμός Βόλγας;",answer:3531,tolerance:50,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα νησιά έχει η Ελλάδα;",answer:6000,tolerance:500,unit:"",category:"Γεωγραφία"},
+  // ── ΙΣΤΟΡΙΑ ──
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η Αμερική από τον Κολόμβο;",answer:1492,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά κατασκευάστηκε ο Παρθενώνας (π.Χ.);",answer:432,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έγινε η Γαλλική Επανάσταση;",answer:1789,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε η Ρωμαϊκή Αυτοκρατορία (Δυτική);",answer:503,tolerance:20,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά άρχισε ο Β' Παγκόσμιος Πόλεμος;",answer:1939,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ξεκίνησε η Ελληνική Επανάσταση;",answer:1821,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε το Βερολίνο (Β' Π.Π.);",answer:1945,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε το Τείχος του Βερολίνου;",answer:1989,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε ο Αλέξανδρος ο Μέγας (π.Χ.);",answer:323,tolerance:0,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε ο Τρωικός Πόλεμος (κατά παράδοση);",answer:10,tolerance:0,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Ρώμη (π.Χ.) κατά παράδοση;",answer:753,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πραγματοποιήθηκαν οι πρώτοι σύγχρονοι Ολυμπιακοί Αγώνες (Αθήνα);",answer:1896,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η πενικιλίνη;",answer:1928,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η ΕΕ (Συνθήκη Μάαστριχτ);",answer:1993,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε ο Ναπολέων;",answer:1821,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά άρχισε η Βιομηχανική Επανάσταση (κατά προσέγγιση);",answer:1760,tolerance:20,unit:"",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε η Οθωμανική Αυτοκρατορία;",answer:623,tolerance:20,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το Βυζάντιο (Κωνσταντινούπολη);",answer:330,tolerance:5,unit:"μ.Χ.",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε η Κωνσταντινούπολη;",answer:1453,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Σωκράτης (π.Χ.);",answer:470,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
+  // ── ΑΣΤΡΟΝΟΜΙΑ ──
+  {q:"Πόσα εκατομμύρια km απέχει η Γη από τον Ήλιο;",answer:149.6,tolerance:2,unit:"εκ. km",category:"Αστρονομία"},
+  {q:"Ποιο είναι το βάρος της Γης σε kg (×10²⁴);",answer:5.97,tolerance:0.05,unit:"×10²⁴ kg",category:"Αστρονομία"},
+  {q:"Πόσα χρόνια χρειάζεται το φως για να φτάσει από τον Ήλιο στη Γη (λεπτά);",answer:8,tolerance:0.5,unit:"λεπτά",category:"Αστρονομία"},
+  {q:"Πόσα εκατομμύρια km είναι η διάμετρος του Ήλιου;",answer:1.39,tolerance:0.02,unit:"εκ. km",category:"Αστρονομία"},
+  {q:"Πόσα χρόνια παλιό είναι το Σύμπαν (δισ.);",answer:13.8,tolerance:0.2,unit:"δις χρόνια",category:"Αστρονομία"},
+  {q:"Πόσες μέρες χρειάζεται η Γη για να κάνει μια πλήρη περιστροφή γύρω από τον Ήλιο;",answer:365.25,tolerance:0.5,unit:"μέρες",category:"Αστρονομία"},
+  {q:"Πόσα έτη φωτός απέχει το πλησιέστερο αστέρι (Proxima Centauri);",answer:4.24,tolerance:0.1,unit:"έτη φωτός",category:"Αστρονομία"},
+  {q:"Πόσα δορυφόρους έχει ο Δίας;",answer:95,tolerance:10,unit:"",category:"Αστρονομία"},
+  {q:"Πόσα μέτρα ανά δευτερόλεπτο ταξιδεύει το φως;",answer:299792458,tolerance:1000,unit:"m/s",category:"Αστρονομία"},
+  {q:"Ποια είναι η θερμοκρασία της επιφάνειας του Ήλιου (°C);",answer:5500,tolerance:200,unit:"°C",category:"Αστρονομία"},
+  {q:"Πόσα km είναι η διάμετρος της Σελήνης;",answer:3474,tolerance:50,unit:"km",category:"Αστρονομία"},
+  {q:"Πόσα χρόνια χρειάζεται ο Πλούτωνας να κάνει μια περιφορά γύρω από τον Ήλιο;",answer:248,tolerance:5,unit:"χρόνια",category:"Αστρονομία"},
+  {q:"Πόσα εκατομμύρια km απέχει ο Άρης από τον Ήλιο;",answer:228,tolerance:5,unit:"εκ. km",category:"Αστρονομία"},
+  {q:"Πόσες ώρες διαρκεί μια «μέρα» στον Δία;",answer:10,tolerance:1,unit:"ώρες",category:"Αστρονομία"},
+  // ── ΒΙΟΛΟΓΙΑ ──
+  {q:"Πόσα οστά έχει το ανθρώπινο σώμα;",answer:206,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα cm είναι το μέσο ύψος ενός ενήλικα άντρα στην Ελλάδα;",answer:178,tolerance:3,unit:"cm",category:"Βιολογία"},
+  {q:"Πόσους παλμούς κάνει η ανθρώπινη καρδιά ανά λεπτό (μέσος);",answer:75,tolerance:10,unit:"παλμοί/λεπτό",category:"Βιολογία"},
+  {q:"Πόσα δόντια έχει ένας ενήλικας;",answer:32,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα χρόνια ζει κατά μέσο όρο ένας ελέφαντας;",answer:65,tolerance:10,unit:"χρόνια",category:"Βιολογία"},
+  {q:"Πόσα km/h τρέχει το ταχύτερο χερσαίο ζώο (τσιτάχ);",answer:112,tolerance:5,unit:"km/h",category:"Βιολογία"},
+  {q:"Πόσα εκατομμύρια ερυθρά αιμοσφαίρια έχει ένα mm³ αίμα;",answer:5,tolerance:0.5,unit:"εκ./mm³",category:"Βιολογία"},
+  {q:"Πόσα cm/χρόνο μεγαλώνουν τα νύχια κατά μέσο όρο;",answer:3,tolerance:0.5,unit:"cm/χρόνο",category:"Βιολογία"},
+  {q:"Πόσες ώρες κοιμάται κατά μέσο όρο ένας ενήλικας;",answer:7.5,tolerance:1,unit:"ώρες",category:"Βιολογία"},
+  {q:"Πόσα χρόμια (χρωμοσώματα) έχει ο άνθρωπος;",answer:46,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα λίτρα αίμα κυκλοφορούν στο ανθρώπινο σώμα;",answer:5,tolerance:0.5,unit:"λίτρα",category:"Βιολογία"},
+  {q:"Πόσα χρόνια ζει κατά μέσο όρο μια χελώνα Γκαλαπάγκος;",answer:150,tolerance:20,unit:"χρόνια",category:"Βιολογία"},
+  {q:"Πόσα km/h κολυμπά το ταχύτερο ψάρι (sailfish);",answer:110,tolerance:10,unit:"km/h",category:"Βιολογία"},
+  {q:"Πόσα γραμμάρια ζυγίζει ο ανθρώπινος εγκέφαλος;",answer:1400,tolerance:100,unit:"γρ.",category:"Βιολογία"},
+  {q:"Πόσα δισεκατομμύρια βακτήρια ζουν στο ανθρώπινο σώμα;",answer:38,tolerance:5,unit:"δις",category:"Βιολογία"},
+  {q:"Πόσα μέτρα μήκος έχει το λεπτό έντερο;",answer:6,tolerance:1,unit:"μ.",category:"Βιολογία"},
+  // ── ΦΥΣΙΚΗ & ΧΗΜΕΙΑ ──
+  {q:"Πόσα Hz είναι η συχνότητα ήχου που ακούει ο άνθρωπος (μέγιστο);",answer:20000,tolerance:1000,unit:"Hz",category:"Φυσική"},
+  {q:"Ποια είναι η θερμοκρασία βρασμού του νερού (°C);",answer:100,tolerance:0,unit:"°C",category:"Φυσική"},
+  {q:"Ποια είναι η θερμοκρασία τήξης του σιδήρου (°C);",answer:1538,tolerance:20,unit:"°C",category:"Φυσική"},
+  {q:"Πόσα στοιχεία υπάρχουν στον Περιοδικό Πίνακα;",answer:118,tolerance:0,unit:"",category:"Φυσική"},
+  {q:"Ποια είναι η πυκνότητα του χρυσού (g/cm³);",answer:19.3,tolerance:0.2,unit:"g/cm³",category:"Φυσική"},
+  {q:"Ποια είναι η θερμοκρασία του απόλυτου μηδενός (°C);",answer:-273,tolerance:1,unit:"°C",category:"Φυσική"},
+  {q:"Πόσα m/s² είναι η επιτάχυνση της βαρύτητας στη Γη;",answer:9.8,tolerance:0.1,unit:"m/s²",category:"Φυσική"},
+  {q:"Πόσα Hz έχει το ρεύμα σε Ευρώπη;",answer:50,tolerance:0,unit:"Hz",category:"Φυσική"},
+  {q:"Ποιο είναι το ατομικό βάρος του χρυσού;",answer:197,tolerance:1,unit:"",category:"Φυσική"},
+  {q:"Ποια είναι η θερμοκρασία τήξης του αλουμινίου (°C);",answer:660,tolerance:10,unit:"°C",category:"Φυσική"},
+  {q:"Πόσα μικρόμετρα (μm) είναι ένα ανθρώπινο μαλλί;",answer:70,tolerance:20,unit:"μm",category:"Φυσική"},
+  {q:"Πόσα volt έχει η πρίζα στην Ελλάδα;",answer:230,tolerance:5,unit:"V",category:"Φυσική"},
+  // ── ΜΑΘΗΜΑΤΙΚΑ ──
+  {q:"Ποιος είναι ο αριθμός π (με 4 δεκαδικά);",answer:3.1416,tolerance:0.0001,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 2 υψωμένο στη 10η δύναμη;",answer:1024,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το τετράγωνο ρίζα του 144;",answer:12,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το εμβαδόν κύκλου ακτίνας 10;",answer:314,tolerance:2,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσα είναι τα πρώτα αριθμοί κάτω από 100;",answer:25,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 13 στην 2η (13²);",answer:169,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι ο χρυσός αριθμός φ (2 δεκαδικά);",answer:1.62,tolerance:0.01,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι ο αριθμός e (βάση φυσικού λογαρίθμου, 2 δεκ.);",answer:2.72,tolerance:0.01,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 15! (παραγοντικό 15) σε τρισεκατομμύρια;",answer:1.307,tolerance:0.01,unit:"τρισ.",category:"Μαθηματικά"},
+  {q:"Πόσες διαγώνιοι έχει ένα δεκάγωνο;",answer:35,tolerance:0,unit:"",category:"Μαθηματικά"},
+  // ── ΤΕΧΝΟΛΟΓΙΑ ──
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο iPhone;",answer:2007,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Google;",answer:1998,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα GB ήταν η χωρητικότητα του πρώτου iPhone;",answer:4,tolerance:4,unit:"GB",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Apple;",answer:1976,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα εκατομμύρια χρήστες έχει το Facebook (2024, δις);",answer:3,tolerance:0.2,unit:"δις",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Android τηλέφωνο;",answer:2008,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα transistors έχει ένα σύγχρονο CPU (δισ. κατά προσέγγιση, 2024);",answer:50,tolerance:20,unit:"δις",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το Amazon;",answer:1994,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα GB δεδομένα παράγει η ανθρωπότητα ανά ημέρα (quintillion bytes ~ εκατομμύρια TB);",answer:2.5,tolerance:0.5,unit:"εκ. TB/μέρα",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά εκτοξεύτηκε ο πρώτος τεχνητός δορυφόρος (Sputnik);",answer:1957,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα MHz ήταν ο επεξεργαστής του πρώτου IBM PC (1981);",answer:4.77,tolerance:0.1,unit:"MHz",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά δημιουργήθηκε το World Wide Web;",answer:1991,tolerance:1,unit:"",category:"Τεχνολογία"},
+  // ── ΑΘΛΗΤΙΣΜΟΣ ──
+  {q:"Πόσα μέτρα είναι η πισίνα Ολυμπιακών Αγώνων;",answer:50,tolerance:0,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα km τρέχουν οι αθλητές στον μαραθώνιο;",answer:42.195,tolerance:0.01,unit:"km",category:"Αθλητισμός"},
+  {q:"Πόσα λεπτά διαρκεί ένα ποδοσφαιρικό παιχνίδι;",answer:90,tolerance:0,unit:"λεπτά",category:"Αθλητισμός"},
+  {q:"Πόσα γκολ σκόραρε ο Ρονάλντο σε επίσημα παιχνίδια (2024);",answer:900,tolerance:30,unit:"",category:"Αθλητισμός"},
+  {q:"Σε ποια χρονιά διεξήχθη η πρώτη FIFA World Cup;",answer:1930,tolerance:0,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι το ύψος του ιστού βόλεϊ (ανδρών);",answer:2.43,tolerance:0.01,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα χρόνια κάθε πόσα γίνεται η Ολυμπιάδα;",answer:4,tolerance:0,unit:"χρόνια",category:"Αθλητισμός"},
+  {q:"Πόσο είναι το παγκόσμιο ρεκόρ 100 μέτρων (δευτερόλεπτα);",answer:9.58,tolerance:0.05,unit:"δευτ.",category:"Αθλητισμός"},
+  {q:"Πόσα διεθνή (caps) έκανε ο Κασίγιας στην Ισπανία;",answer:167,tolerance:5,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα γκολ πέτυχε ο Πελέ στη καριέρα του;",answer:765,tolerance:20,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα cm ύψος είναι το δίχτυ τένις;",answer:91,tolerance:3,unit:"cm",category:"Αθλητισμός"},
+  {q:"Πόσα km/h φτάνει η μπάλα σε ισχυρό σερβίς τένις;",answer:230,tolerance:20,unit:"km/h",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι ο στίβος σε κλειστό στάδιο;",answer:200,tolerance:0,unit:"μ.",category:"Αθλητισμός"},
+  // ── ΚΙΝΗΜΑΤΟΓΡΑΦΟΣ & ΤΕΧΝΗ ──
+  {q:"Σε ποια χρονιά κυκλοφόρησε το Titanic του Κάμερον;",answer:1997,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα λεπτά διαρκεί το Avengers: Endgame;",answer:181,tolerance:5,unit:"λεπτά",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Star Wars;",answer:1977,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα εκατομμύρια δολάρια κόστισε η παραγωγή του Avatar (2009);",answer:237,tolerance:20,unit:"εκ. $",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά ζωγράφισε ο Ντα Βίντσι τη Μόνα Λίζα;",answer:1503,tolerance:5,unit:"",category:"Τέχνη"},
+  {q:"Πόσα χρόνια χρειάστηκε ο Μιχαήλ Άγγελος για τη Σιξτίνα Παρεκκλήσι;",answer:4,tolerance:0,unit:"χρόνια",category:"Τέχνη"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Πικάσο;",answer:1881,tolerance:0,unit:"",category:"Τέχνη"},
+  {q:"Πόσα εκατομμύρια δολάρια πουλήθηκε η «Φωνή» του Μουνκ (2012);",answer:120,tolerance:10,unit:"εκ. $",category:"Τέχνη"},
+  {q:"Πόσα cm ύψος έχει η Μόνα Λίζα;",answer:77,tolerance:3,unit:"cm",category:"Τέχνη"},
+  // ── ΜΟΥΣΙΚΗ ──
+  {q:"Σε ποια χρονιά κυκλοφόρησε το «Thriller» του Μάικλ Τζάκσον;",answer:1982,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσα χρόνια ήταν ενεργοί οι Beatles ως ομάδα;",answer:10,tolerance:1,unit:"χρόνια",category:"Μουσική"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Μότσαρτ;",answer:1756,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσα εκατομμύρια άλμπουμ έχει πουλήσει η Μαντόνα (εκτιμ.);",answer:300,tolerance:30,unit:"εκ.",category:"Μουσική"},
+  {q:"Σε ποια χρονιά έγινε το Woodstock;",answer:1969,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσες νότες έχει η μουσική κλίμακα (Do Re Mi...);",answer:7,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσα Hz έχει το Λα (A4) στο τυπικό κούρδισμα;",answer:440,tolerance:0,unit:"Hz",category:"Μουσική"},
+  // ── ΟΙΚΟΝΟΜΙΑ ──
+  {q:"Πόσα τρισεκατομμύρια δολάρια είναι το ΑΕΠ των ΗΠΑ (2024);",answer:27,tolerance:2,unit:"τρισ. $",category:"Οικονομία"},
+  {q:"Πόσα εκατομμύρια δολάρια είναι η αξία της Apple (2024, τρισ.);",answer:3,tolerance:0.3,unit:"τρισ. $",category:"Οικονομία"},
+  {q:"Πόσα τρισεκατομμύρια δολάρια είναι το ΑΕΠ της Κίνας (2024);",answer:17,tolerance:1,unit:"τρισ. $",category:"Οικονομία"},
+  {q:"Σε ποια χρονιά εισήχθη το ευρώ σε κυκλοφορία;",answer:2002,tolerance:0,unit:"",category:"Οικονομία"},
+  {q:"Πόσα δισεκατομμύρια δολάρια είναι η περιουσία του Έλον Μασκ (2024);",answer:200,tolerance:50,unit:"δις $",category:"Οικονομία"},
+  {q:"Πόσα δισεκατομμύρια κέρδισε η Amazon το 2023;",answer:30,tolerance:5,unit:"δις $",category:"Οικονομία"},
+  {q:"Πόσα τρισ. δολάρια είναι το παγκόσμιο ΑΕΠ (2024);",answer:105,tolerance:5,unit:"τρισ. $",category:"Οικονομία"},
+  // ── ΕΛΛΑΔΑ ──
+  {q:"Πόσα εκατομμύρια τουρίστες επισκέπτονται την Ελλάδα ετησίως (2023);",answer:32,tolerance:3,unit:"εκ.",category:"Ελλάδα"},
+  {q:"Πόσα εκατομμύρια κατοίκους έχει η Αθήνα (μεγ. αστ.);",answer:3.15,tolerance:0.2,unit:"εκ.",category:"Ελλάδα"},
+  {q:"Πόσα νησιά της Ελλάδας είναι κατοικημένα;",answer:227,tolerance:20,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα μέτρα ύψος έχει η Ακρόπολη (βράχος);",answer:156,tolerance:5,unit:"μ.",category:"Ελλάδα"},
+  {q:"Σε ποια χρονιά εντάχθηκε η Ελλάδα στην ΕΟΚ/ΕΕ;",answer:1981,tolerance:0,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα km² είναι η Αττική;",answer:3808,tolerance:100,unit:"km²",category:"Ελλάδα"},
+  {q:"Πόσους μαθητές έχει το μεγαλύτερο ελληνικό πανεπιστήμιο (ΕΚΠΑ);",answer:70000,tolerance:10000,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα χιλιόμετρα είναι η απόσταση Αθήνας - Κρήτης (Ηράκλειο);",answer:338,tolerance:20,unit:"km",category:"Ελλάδα"},
+  {q:"Πόσα εκατομμύρια κατοίκους έχει η Ελλάδα;",answer:10.4,tolerance:0.3,unit:"εκ.",category:"Ελλάδα"},
+  {q:"Σε ποια χρονιά οργανώθηκαν οι Ολυμπιακοί Αγώνες στην Αθήνα;",answer:2004,tolerance:0,unit:"",category:"Ελλάδα"},
+  // ── ΤΡΟΦΙΜΑ & ΜΑΓΕΙΡΙΚΗ ──
+  {q:"Πόσες θερμίδες έχει ένα αυγό;",answer:78,tolerance:5,unit:"kcal",category:"Τρόφιμα"},
+  {q:"Πόσα γραμμάρια πρωτεΐνη έχει 100γρ. κοτόπουλο;",answer:31,tolerance:2,unit:"γρ.",category:"Τρόφιμα"},
+  {q:"Πόσους βαθμούς Κελσίου έχει το ελαιόλαδο κατά το κάπνισμα;",answer:210,tolerance:10,unit:"°C",category:"Τρόφιμα"},
+  {q:"Πόσες θερμίδες έχει μια μέση πίτσα (1 κομμάτι);",answer:285,tolerance:30,unit:"kcal",category:"Τρόφιμα"},
+  {q:"Πόσα γραμμάρια καφεΐνης έχει ένα espresso;",answer:63,tolerance:10,unit:"mg",category:"Τρόφιμα"},
+  {q:"Πόσες θερμίδες έχει ένα Big Mac;",answer:550,tolerance:30,unit:"kcal",category:"Τρόφιμα"},
+  {q:"Πόσα γραμμάρια ζάχαρη έχει ένα κουτάκι Coca-Cola (330ml);",answer:35,tolerance:3,unit:"γρ.",category:"Τρόφιμα"},
+  {q:"Πόσα χρόνια μπορεί να διατηρηθεί το μέλι;",answer:3000,tolerance:500,unit:"χρόνια",category:"Τρόφιμα"},
+  // ── ΔΙΑΣΤΗΜΑ & ΑΕΡΟΠΟΡΙΑ ──
+  {q:"Σε ποια χρονιά πάτησε ο άνθρωπος στη Σελήνη;",answer:1969,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Πόσες μέρες χρειάζεται για να φτάσεις στη Σελήνη;",answer:3,tolerance:0.5,unit:"μέρες",category:"Διάστημα"},
+  {q:"Πόσα km/h ταξιδεύει ο Διεθνής Διαστημικός Σταθμός;",answer:27600,tolerance:500,unit:"km/h",category:"Διάστημα"},
+  {q:"Πόσα km πάνω από τη Γη είναι ο ΔΔΣ;",answer:408,tolerance:20,unit:"km",category:"Διάστημα"},
+  {q:"Σε ποια χρονιά εκτοξεύτηκε το Hubble Space Telescope;",answer:1990,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Πόσα km/h πετά ένα εμπορικό αεροπλάνο;",answer:900,tolerance:50,unit:"km/h",category:"Διάστημα"},
+  {q:"Σε ποια χρονιά πέταξαν για πρώτη φορά οι αδελφοί Ράιτ;",answer:1903,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Πόσα km/h φτάνει το Concorde;",answer:2179,tolerance:50,unit:"km/h",category:"Διάστημα"},
+  // ── ΛΟΓΟΤΕΧΝΙΑ ──
+  {q:"Σε ποια χρονιά εκδόθηκε το πρώτο Harry Potter;",answer:1997,tolerance:0,unit:"",category:"Λογοτεχνία"},
+  {q:"Πόσες σελίδες έχει το βιβλίο «Πόλεμος και Ειρήνη»;",answer:1225,tolerance:100,unit:"σελ.",category:"Λογοτεχνία"},
+  {q:"Σε ποια χρονιά εκδόθηκε «Η Οδύσσεια» (κατά εκτίμηση π.Χ.);",answer:725,tolerance:25,unit:"π.Χ.",category:"Λογοτεχνία"},
+  {q:"Πόσες γλώσσες έχει μεταφραστεί το Κοράνιο;",answer:114,tolerance:10,unit:"",category:"Λογοτεχνία"},
+  {q:"Πόσα εκατομμύρια αντίτυπα έχει πουλήσει η σειρά Harry Potter;",answer:600,tolerance:50,unit:"εκ.",category:"Λογοτεχνία"},
+  // ── ΠΕΡΙΒΑΛΛΟΝ ──
+  {q:"Πόσα εκατομμύρια είδη ζωντανών οργανισμών εκτιμάται ότι υπάρχουν;",answer:8.7,tolerance:0.5,unit:"εκ.",category:"Περιβάλλον"},
+  {q:"Πόσα % της Γης καλύπτει νερό;",answer:71,tolerance:1,unit:"%",category:"Περιβάλλον"},
+  {q:"Πόσα % του νερού της Γης είναι πόσιμο;",answer:3,tolerance:0.3,unit:"%",category:"Περιβάλλον"},
+  {q:"Πόσα δέντρα υπάρχουν στη Γη (τρισεκατομμύρια);",answer:3,tolerance:0.3,unit:"τρισ.",category:"Περιβάλλον"},
+  {q:"Πόσα % του δάσους του Αμαζονίου έχει χαθεί;",answer:17,tolerance:3,unit:"%",category:"Περιβάλλον"},
+  {q:"Πόσα ppm CO₂ είναι στην ατμόσφαιρα (2024);",answer:422,tolerance:5,unit:"ppm",category:"Περιβάλλον"},
+  {q:"Πόσα χρόνια χρειάζεται το πλαστικό για να αποσυντεθεί;",answer:450,tolerance:50,unit:"χρόνια",category:"Περιβάλλον"},
+  // ── ΙΑΤΡΙΚΗ ──
+  {q:"Πόσα χρόνια είναι το παγκόσμιο προσδόκιμο ζωής (2024);",answer:73,tolerance:2,unit:"χρόνια",category:"Ιατρική"},
+  {q:"Πόση ώρα διαρκεί μια μέση χειρουργική επέμβαση;",answer:2,tolerance:1,unit:"ώρες",category:"Ιατρική"},
+  {q:"Πόσα % του DNA μοιραζόμαστε με τον χιμπατζή;",answer:98.7,tolerance:0.2,unit:"%",category:"Ιατρική"},
+  {q:"Πόσα % του DNA μοιραζόμαστε με τη μπανάνα;",answer:60,tolerance:5,unit:"%",category:"Ιατρική"},
+  {q:"Πόσα mg ασπιρίνης έχει μια κανονική ταμπλέτα;",answer:500,tolerance:50,unit:"mg",category:"Ιατρική"},
+  {q:"Πόσα εκατομμύρια άνθρωποι πέθαναν από τη γρίπη του 1918;",answer:50,tolerance:10,unit:"εκ.",category:"Ιατρική"},
+  // ── ΑΡΧΙΤΕΚΤΟΝΙΚΗ ──
+  {q:"Πόσα μέτρα ύψος έχει το Empire State Building;",answer:443,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει ο Burj Khalifa;",answer:828,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα χρόνια χρειάστηκαν για την κατασκευή του Κολοσσαίου;",answer:8,tolerance:1,unit:"χρόνια",category:"Αρχιτεκτονική"},
+  {q:"Σε ποια χρονιά χτίστηκε ο Πύργος του Άιφελ;",answer:1889,tolerance:0,unit:"",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει ο Πύργος της Πίζας;",answer:56,tolerance:2,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα χρόνια χρειάστηκαν για την κατασκευή του Ταζ Μαχάλ;",answer:22,tolerance:1,unit:"χρόνια",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει η Σαγράδα Φαμίλια (όταν ολοκληρωθεί);",answer:172,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα χρόνια χτίζεται η Σαγράδα Φαμίλια;",answer:142,tolerance:5,unit:"χρόνια",category:"Αρχιτεκτονική"},
+  {q:"Πόσα τετ. μέτρα είναι το κτίριο Pentagon;",answer:604000,tolerance:10000,unit:"m²",category:"Αρχιτεκτονική"},
+  // ── ΑΥΤΟΚΙΝΗΤΑ ──
+  {q:"Πόσα hp αναπτύσσει ένα τυπικό αυτοκίνητο F1;",answer:1000,tolerance:50,unit:"hp",category:"Αυτοκίνητα"},
+  {q:"Πόσα δευτερόλεπτα κάνει η Ferrari 488 0-100 km/h;",answer:3,tolerance:0.2,unit:"δευτ.",category:"Αυτοκίνητα"},
+  {q:"Πόσα km/h φτάνει το ταχύτερο αυτοκίνητο (Bugatti Chiron);",answer:490,tolerance:20,unit:"km/h",category:"Αυτοκίνητα"},
+  {q:"Σε ποια χρονιά κατασκευάστηκε το πρώτο αυτοκίνητο (Benz);",answer:1885,tolerance:2,unit:"",category:"Αυτοκίνητα"},
+  {q:"Πόσα εκατομμύρια αυτοκίνητα παράγονται ετησίως στον κόσμο;",answer:85,tolerance:5,unit:"εκ.",category:"Αυτοκίνητα"},
+  {q:"Πόσα km/h είναι το όριο ταχύτητας στην ελληνική εθνική οδό;",answer:130,tolerance:0,unit:"km/h",category:"Αυτοκίνητα"},
+  // ── ΓΕΩΓΡΑΦΙΑ 2 ──
+  {q:"Πόσα km² είναι η Ισλανδία;",answer:103000,tolerance:2000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει ο Ακόνκαγκουα (υψηλότερο βουνό Αμερικής);",answer:6961,tolerance:30,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο ποταμός Μισισιπής;",answer:3730,tolerance:50,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Γροιλανδία;",answer:2166000,tolerance:50000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσες χώρες έχει η Αφρική;",answer:54,tolerance:0,unit:"",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο ποταμός Δούναβης;",answer:2860,tolerance:50,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Ιαπωνία;",answer:377975,tolerance:5000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει το Πόποκατεπέτλ (ηφαίστειο Μεξικού);",answer:5426,tolerance:30,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Νέα Ζηλανδία;",answer:268021,tolerance:5000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσες χώρες έχει η Ευρώπη;",answer:44,tolerance:2,unit:"",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο ποταμός Ρήνος;",answer:1230,tolerance:30,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Σικελία;",answer:25711,tolerance:300,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα βάθος έχει η λίμνη Τιτικάκα;",answer:281,tolerance:15,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Σε πόσα μέτρα ύψος βρίσκεται η πόλη Λα Παζ (Βολιβία);",answer:3640,tolerance:50,unit:"μ.",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Νορβηγία;",answer:385207,tolerance:5000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει η ακτογραμμή Νορβηγίας;",answer:25148,tolerance:500,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η έρημος Γκόμπι;",answer:1295000,tolerance:30000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα km μήκος έχει ο ποταμός Κογκό;",answer:4700,tolerance:100,unit:"km",category:"Γεωγραφία"},
+  {q:"Πόσα km² είναι η Ινδονησία;",answer:1905000,tolerance:30000,unit:"km²",category:"Γεωγραφία"},
+  {q:"Πόσα μέτρα ύψος έχει η Φούτζι (Ιαπωνία);",answer:3776,tolerance:20,unit:"μ.",category:"Γεωγραφία"},
+  // ── ΙΣΤΟΡΙΑ 2 ──
+  {q:"Σε ποια χρονιά εκτελέστηκε ο Σωκράτης (π.Χ.);",answer:399,tolerance:0,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε η Αυτοκρατορία του Μεγάλου Αλεξάνδρου;",answer:13,tolerance:1,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ξεκίνησε ο Α' Παγκόσμιος Πόλεμος;",answer:1914,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έγινε η Ρωσική Επανάσταση;",answer:1917,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε ο ΟΗΕ;",answer:1945,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Ιούλιος Καίσαρας (π.Χ.);",answer:100,tolerance:2,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε η Κλεοπάτρα (π.Χ.);",answer:30,tolerance:0,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε ο Εκατονταετής Πόλεμος;",answer:116,tolerance:2,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά υπογράφτηκε η Magna Carta;",answer:1215,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η Αυστραλία από Ευρωπαίους;",answer:1770,tolerance:5,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έγινε η Αμερικανική Επανάσταση (Ανεξαρτησία);",answer:1776,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε ο Τσέ Γκεβάρα;",answer:1967,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Πόσα χρόνια βασίλεψε ο Αύγουστος Καίσαρας;",answer:40,tolerance:2,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το ΝΑΤΟ;",answer:1949,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έγινε η Οκτωβριανή Επανάσταση στη Ρωσία;",answer:1917,tolerance:0,unit:"",category:"Ιστορία"},
+  // ── ΒΙΟΛΟΓΙΑ 2 ──
+  {q:"Πόσα χρόνια ζει ένα κοινό σκυλί κατά μέσο όρο;",answer:12,tolerance:2,unit:"χρόνια",category:"Βιολογία"},
+  {q:"Πόσα αυγά γεννά κατά μέσο όρο ένα έντομο;",answer:200,tolerance:100,unit:"",category:"Βιολογία"},
+  {q:"Πόσα kg ζυγίζει ο βαρύτερος χερσαίος ζωντανός οργανισμός (ελέφαντας);",answer:6000,tolerance:500,unit:"kg",category:"Βιολογία"},
+  {q:"Πόσα μέτρα μήκος φτάνει ο μεγαλύτερος λευκός καρχαρίας;",answer:6,tolerance:0.5,unit:"μ.",category:"Βιολογία"},
+  {q:"Πόσα km/h τρέχει ένας ιππόκαμπος;",answer:1.5,tolerance:0.5,unit:"km/h",category:"Βιολογία"},
+  {q:"Πόσες ώρες κοιμάται μια γάτα ημερησίως;",answer:15,tolerance:2,unit:"ώρες",category:"Βιολογία"},
+  {q:"Πόσα μέτρα μήκος φτάνει μια αναπόα (anaconda);",answer:8,tolerance:1,unit:"μ.",category:"Βιολογία"},
+  {q:"Πόσα kg ζυγίζει ο βαρύτερος καρπός (jackfruit);",answer:35,tolerance:5,unit:"kg",category:"Βιολογία"},
+  {q:"Πόσα χρόνια ζει ο αστακός;",answer:100,tolerance:20,unit:"χρόνια",category:"Βιολογία"},
+  {q:"Πόσα ml αίμα αντλεί η καρδιά ανά παλμό;",answer:70,tolerance:10,unit:"ml",category:"Βιολογία"},
+  {q:"Πόσα μέτρα μήκος φτάνει το νεύρο βάγος;",answer:1,tolerance:0.2,unit:"μ.",category:"Βιολογία"},
+  {q:"Πόσα χρόνια ζει κατά μέσο όρο ένα παπαγαλάκι;",answer:15,tolerance:3,unit:"χρόνια",category:"Βιολογία"},
+  {q:"Πόσα κύτταρα έχει το ανθρώπινο σώμα (τρισεκατομμύρια);",answer:37,tolerance:5,unit:"τρισ.",category:"Βιολογία"},
+  {q:"Πόσα kg ζυγίζει η μπλε φάλαινα;",answer:150000,tolerance:20000,unit:"kg",category:"Βιολογία"},
+  {q:"Πόσα μέτρα μήκος φτάνει η μπλε φάλαινα;",answer:30,tolerance:3,unit:"μ.",category:"Βιολογία"},
+  // ── ΑΘΛΗΤΙΣΜΟΣ 2 ──
+  {q:"Πόσα χρόνια είναι ο Michael Jordan πρωταθλητής NBA;",answer:6,tolerance:0,unit:"τίτλοι",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα πέφτει η ελεύθερη βολή στο μπάσκετ;",answer:4.6,tolerance:0.1,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα γκολ σκόραρε ο Μέσι στη La Liga συνολικά;",answer:474,tolerance:10,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα cm ύψος είναι το εμπόδιο στα 110μ εμπόδια;",answer:106,tolerance:2,unit:"cm",category:"Αθλητισμός"},
+  {q:"Πόσα kg σηκώνει ο παγκόσμιος ρεκόρ στην άρση βαρών (jerk);",answer:267,tolerance:5,unit:"kg",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι η πισίνα κολύμβησης (ολυμπιακή);",answer:50,tolerance:0,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Σε πόσα Grand Slam έχει νικήσει ο Τζόκοβιτς;",answer:24,tolerance:1,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα km/h φτάνει ο ισχυρότερος σερβίς τένις (Sam Groth);",answer:263,tolerance:5,unit:"km/h",category:"Αθλητισμός"},
+  {q:"Πόσα λεπτά κράτησε ο μεγαλύτερος αγώνας τένις (Isner-Mahut, 2010);",answer:665,tolerance:10,unit:"λεπτά",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα άλμα κατέγραψε ο Mike Powell (ρεκόρ μήκους);",answer:8.95,tolerance:0.02,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσες χώρες συμμετείχαν στους Ολυμπιακούς Αγώνες 2024 (Παρίσι);",answer:206,tolerance:3,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα γκολ πέτυχε ο Μπόμπι Τσάρλτον για την Αγγλία;",answer:49,tolerance:2,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα cm έχει διάμετρο η μπάλα μπάσκετ (NBA);",answer:24,tolerance:1,unit:"cm",category:"Αθλητισμός"},
+  {q:"Πόσα m ύψος έχει το καλάθι του μπάσκετ;",answer:3.05,tolerance:0.01,unit:"μ.",category:"Αθλητισμός"},
+  // ── ΤΕΧΝΟΛΟΓΙΑ 2 ──
+  {q:"Σε ποια χρονιά ιδρύθηκε η Microsoft;",answer:1975,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο PlayStation;",answer:1994,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα GB RAM έχει το iPhone 16 Pro;",answer:8,tolerance:0,unit:"GB",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το Netflix;",answer:1997,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα εκατομμύρια εφαρμογές υπάρχουν στο App Store (2024);",answer:1.8,tolerance:0.2,unit:"εκ.",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Tesla;",answer:2003,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα km μπορεί να κάνει ένα Tesla Model 3 με μία φόρτιση;",answer:570,tolerance:30,unit:"km",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το YouTube;",answer:2005,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα λεπτά βίντεο ανεβαίνουν στο YouTube κάθε λεπτό;",answer:500,tolerance:50,unit:"λεπτά/λεπτό",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το TikTok;",answer:2016,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα εκατομμύρια χρήστες έχει το TikTok (2024);",answer:1700,tolerance:100,unit:"εκ.",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Android;",answer:2008,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Πόσα nm είναι το chip των σύγχρονων επεξεργαστών (Apple M3);",answer:3,tolerance:0,unit:"nm",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά πούλησε η Nvidia περισσότερο από οποιαδήποτε άλλη εταιρεία chip;",answer:2023,tolerance:0,unit:"",category:"Τεχνολογία"},
+  // ── ΟΙΚΟΝΟΜΙΑ 2 ──
+  {q:"Πόσα τρισ. δολάρια είναι το χρέος των ΗΠΑ (2024);",answer:35,tolerance:2,unit:"τρισ. $",category:"Οικονομία"},
+  {q:"Ποια είναι η τιμή του χρυσού ανά ουγκιά (2024, $);",answer:2300,tolerance:200,unit:"$",category:"Οικονομία"},
+  {q:"Πόσα δολάρια κόστιζε το Bitcoin τον Ιανουάριο 2023;",answer:17000,tolerance:2000,unit:"$",category:"Οικονομία"},
+  {q:"Πόσα εκατομμύρια βαρέλια πετρέλαιο παράγει ο κόσμος ημερησίως;",answer:100,tolerance:5,unit:"εκ. βαρέλια/μέρα",category:"Οικονομία"},
+  {q:"Ποια είναι η αξία της αγοράς χρυσού παγκοσμίως (τρισ. $, 2024);",answer:13,tolerance:2,unit:"τρισ. $",category:"Οικονομία"},
+  {q:"Πόσα δισ. δολάρια κέρδισε η Google το 2023;",answer:73,tolerance:5,unit:"δις $",category:"Οικονομία"},
+  {q:"Πόσα τρισ. δολάρια ξοδεύει η ανθρωπότητα για τρόφιμα ετησίως;",answer:9,tolerance:1,unit:"τρισ. $",category:"Οικονομία"},
+  // ── ΚΛΙΜΑ ──
+  {q:"Πόσους βαθμούς Κελσίου είναι η μέση θερμοκρασία της Γης;",answer:15,tolerance:1,unit:"°C",category:"Κλίμα"},
+  {q:"Πόσα mm βροχής πέφτουν ετησίως στο υγρότερο μέρος Γης (Χαβάη);",answer:11684,tolerance:500,unit:"mm",category:"Κλίμα"},
+  {q:"Πόσους βαθμούς Κελσίου καταγράφτηκε η υψηλότερη θερμοκρασία (Death Valley);",answer:56.7,tolerance:0.5,unit:"°C",category:"Κλίμα"},
+  {q:"Πόσους βαθμούς Κελσίου καταγράφτηκε η χαμηλότερη θερμοκρασία (Ανταρκτική);",answer:-89.2,tolerance:1,unit:"°C",category:"Κλίμα"},
+  {q:"Πόσα mm βροχής πέφτουν ετησίως στην Αθήνα κατά μέσο όρο;",answer:380,tolerance:30,unit:"mm",category:"Κλίμα"},
+  {q:"Κατά πόσα °C έχει ανεβεί η μέση θερμοκρασία Γης από τη βιομηχανική επανάσταση;",answer:1.2,tolerance:0.2,unit:"°C",category:"Κλίμα"},
+  {q:"Πόσα km/h έφτασε η ταχύτητα του ισχυρότερου ανέμου που μετρήθηκε;",answer:408,tolerance:10,unit:"km/h",category:"Κλίμα"},
+  {q:"Πόσα cm ανεβαίνει η στάθμη της θάλασσας ετησίως;",answer:3.6,tolerance:0.3,unit:"mm/χρόνο",category:"Κλίμα"},
+  // ── ΦΥΣΙΚΗ 2 ──
+  {q:"Ποια είναι η ταχύτητα του ήχου στον αέρα (m/s);",answer:343,tolerance:5,unit:"m/s",category:"Φυσική"},
+  {q:"Πόσα Joule είναι 1 θερμίδα;",answer:4.18,tolerance:0.02,unit:"J",category:"Φυσική"},
+  {q:"Ποια είναι η ατμοσφαιρική πίεση στη θάλασσα (Pa);",answer:101325,tolerance:500,unit:"Pa",category:"Φυσική"},
+  {q:"Πόσα nm μήκος κύματος έχει το κόκκινο φως;",answer:700,tolerance:20,unit:"nm",category:"Φυσική"},
+  {q:"Ποιο είναι το ατομικό αριθμό του χρυσού;",answer:79,tolerance:0,unit:"",category:"Φυσική"},
+  {q:"Ποιο είναι το σημείο τήξης του πλατίνου (°C);",answer:1768,tolerance:20,unit:"°C",category:"Φυσική"},
+  {q:"Πόσα Tesla είναι το ισχυρότερο μαγνητικό πεδίο που έχει παραχθεί;",answer:45,tolerance:3,unit:"Tesla",category:"Φυσική"},
+  {q:"Ποιο είναι το ατομικό βάρος του άνθρακα;",answer:12,tolerance:0,unit:"",category:"Φυσική"},
+  {q:"Πόσα mV είναι η τάση ηρεμίας νευρικού κυττάρου;",answer:-70,tolerance:5,unit:"mV",category:"Φυσική"},
+  {q:"Πόσα KWh χρειάζεται ένα ψυγείο ετησίως;",answer:400,tolerance:50,unit:"KWh",category:"Φυσική"},
+  // ── ΓΑΣΤΡΟΝΟΜΙΑ ──
+  {q:"Πόσα λεπτά βράζεις ένα αυγό για να γίνει σφιχτό;",answer:10,tolerance:1,unit:"λεπτά",category:"Γαστρονομία"},
+  {q:"Πόση ώρα ψήνεται ένα κοτόπουλο 1.5 kg στους 200°C;",answer:75,tolerance:10,unit:"λεπτά",category:"Γαστρονομία"},
+  {q:"Πόσα g αλάτι περιέχει μια φέτα τυρί (30g);",answer:0.5,tolerance:0.2,unit:"g",category:"Γαστρονομία"},
+  {q:"Πόσες θερμίδες έχει μια μπανάνα;",answer:89,tolerance:5,unit:"kcal",category:"Γαστρονομία"},
+  {q:"Πόσα mg βιταμίνης C έχει ένα πορτοκάλι;",answer:70,tolerance:15,unit:"mg",category:"Γαστρονομία"},
+  {q:"Πόσα γραμμάρια λίπος έχει ένα αβοκάντο;",answer:21,tolerance:3,unit:"g",category:"Γαστρονομία"},
+  {q:"Πόσες θερμίδες έχει 100g ελαιόλαδο;",answer:884,tolerance:20,unit:"kcal",category:"Γαστρονομία"},
+  {q:"Πόσα mg καφεΐνης έχει ένα φλιτζάνι καφέ;",answer:95,tolerance:15,unit:"mg",category:"Γαστρονομία"},
+  {q:"Πόσα % νερό έχει το αγγούρι;",answer:95,tolerance:2,unit:"%",category:"Γαστρονομία"},
+  {q:"Πόσα γραμμάρια πρωτεΐνη έχει 100g τόνος;",answer:30,tolerance:2,unit:"g",category:"Γαστρονομία"},
+  // ── ΕΛΛΑΔΑ 2 ──
+  {q:"Σε ποια χρονιά ήρθε η δραχμή στην Ελλάδα ως νόμισμα;",answer:1832,tolerance:2,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα km² είναι η Ρόδος;",answer:1401,tolerance:30,unit:"km²",category:"Ελλάδα"},
+  {q:"Πόσα km² είναι η Λέσβος;",answer:1633,tolerance:30,unit:"km²",category:"Ελλάδα"},
+  {q:"Σε ποια χρονιά ολοκληρώθηκε η γέφυρα Ρίου-Αντιρρίου;",answer:2004,tolerance:0,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα μέτρα μήκος έχει η γέφυρα Ρίου-Αντιρρίου;",answer:2880,tolerance:50,unit:"μ.",category:"Ελλάδα"},
+  {q:"Πόσα km² είναι η Κέρκυρα;",answer:592,tolerance:15,unit:"km²",category:"Ελλάδα"},
+  {q:"Πόσα χιλιόμετρα είναι η Εγνατία Οδός;",answer:670,tolerance:20,unit:"km",category:"Ελλάδα"},
+  {q:"Πόσα εκατομμύρια πρόβατα έχει η Ελλάδα;",answer:8,tolerance:1,unit:"εκ.",category:"Ελλάδα"},
+  {q:"Πόσα km² είναι η λίμνη Τριχωνίδα (μεγαλύτερη Ελλάδας);",answer:96,tolerance:3,unit:"km²",category:"Ελλάδα"},
+  {q:"Σε ποια χρονιά χτίστηκε το Μετρό της Αθήνας;",answer:2000,tolerance:1,unit:"",category:"Ελλάδα"},
+  {q:"Πόσα km έχει το Μετρό Αθήνας;",answer:87,tolerance:5,unit:"km",category:"Ελλάδα"},
+  // ── ΜΟΥΣΙΚΗ 2 ──
+  {q:"Σε ποια χρονιά γεννήθηκε ο Μπετόβεν;",answer:1770,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσα χρόνια ήταν κωφός ο Μπετόβεν κατά τη συνθετική του καριέρα;",answer:27,tolerance:3,unit:"χρόνια",category:"Μουσική"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Ελβις Πρίσλεϊ;",answer:1935,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Πόσα χρόνια ζούσε ο Μότσαρτ όταν πέθανε;",answer:35,tolerance:0,unit:"χρόνια",category:"Μουσική"},
+  {q:"Πόσα εκατομμύρια ακροατές έχει ο Drake στο Spotify (2024);",answer:85,tolerance:10,unit:"εκ.",category:"Μουσική"},
+  {q:"Πόσα χρόνια έχει η μουσική κλίμακα (octave) κύκλο;",answer:12,tolerance:0,unit:"ημιτόνια",category:"Μουσική"},
+  {q:"Πόσα δευτερόλεπτα διαρκεί το πιο στρίμωχτο τραγούδι (You Suffer - Napalm Death);",answer:1.316,tolerance:0.1,unit:"δευτ.",category:"Μουσική"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η EMI (δισκογραφική);",answer:1931,tolerance:2,unit:"",category:"Μουσική"},
+  // ── ΚΙΝΗΜΑΤΟΓΡΑΦΟΣ 2 ──
+  {q:"Σε ποια χρονιά κυκλοφόρησε το Jurassic Park;",answer:1993,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα Oscars κέρδισε «Το Σχήμα του Νερού»;",answer:4,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Disney;",answer:1923,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα εκατομμύρια δολάρια έκανε το Avatar (2009) στο box office;",answer:2923,tolerance:50,unit:"εκ. $",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το «Ο Νονός»;",answer:1972,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα λεπτά διαρκεί «Ο Νονός»;",answer:175,tolerance:5,unit:"λεπτά",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το «Grease»;",answer:1978,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Πόσα Oscars έχει κερδίσει η Meryl Streep;",answer:3,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το «Schindler's List»;",answer:1993,tolerance:0,unit:"",category:"Σινεμά"},
+  // ── ΑΡΧΙΤΕΚΤΟΝΙΚΗ 2 ──
+  {q:"Σε ποια χρονιά χτίστηκε το Κολοσσαίο;",answer:80,tolerance:2,unit:"μ.Χ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει ο Πύργος του Πίζα χωρίς κλίση;",answer:56,tolerance:2,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα έχει η κλίση του Πύργου της Πίζας;",answer:3.97,tolerance:0.1,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Σε ποια χρονιά χτίστηκε το Κολοσσαίο (ολοκλήρωση);",answer:80,tolerance:2,unit:"μ.Χ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει το Chrysler Building;",answer:319,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει ο One World Trade Center;",answer:541,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
+  {q:"Σε πόσα χρόνια χτίστηκαν οι Πυραμίδες της Γκίζας (κατά εκτίμηση);",answer:20,tolerance:5,unit:"χρόνια",category:"Αρχιτεκτονική"},
+  {q:"Πόσα μέτρα ύψος έχει η μεγάλη Πυραμίδα της Γκίζας;",answer:138,tolerance:3,unit:"μ.",category:"Αρχιτεκτονική"},
+  // ── ΕΚΠΑΙΔΕΥΣΗ ──
+  {q:"Σε ποια χρονιά ιδρύθηκε το Πανεπιστήμιο της Οξφόρδης;",answer:1096,tolerance:10,unit:"",category:"Εκπαίδευση"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το ΕΜΠ (Εθνικό Μετσόβιο Πολυτεχνείο);",answer:1836,tolerance:2,unit:"",category:"Εκπαίδευση"},
+  {q:"Πόσα χρόνια διαρκεί το ιατρικό πτυχίο στην Ελλάδα;",answer:6,tolerance:0,unit:"χρόνια",category:"Εκπαίδευση"},
+  {q:"Πόσους φοιτητές έχει το MIT;",answer:11500,tolerance:500,unit:"",category:"Εκπαίδευση"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το Πανεπιστήμιο Αθηνών (ΕΚΠΑ);",answer:1837,tolerance:2,unit:"",category:"Εκπαίδευση"},
+  {q:"Πόσα χρόνια σπουδάζει ένας δικηγόρος στην Ελλάδα;",answer:4,tolerance:0,unit:"χρόνια",category:"Εκπαίδευση"},
+  // ── ΥΓΕΙΑ ──
+  {q:"Πόσα mg ασβέστιο χρειάζεται ένας ενήλικας ημερησίως;",answer:1000,tolerance:100,unit:"mg",category:"Υγεία"},
+  {q:"Πόσα χρόνια λαμβάνει ένας γιατρός για να γίνει ειδικός;",answer:5,tolerance:2,unit:"χρόνια",category:"Υγεία"},
+  {q:"Πόσα mg βιταμίνης D χρειάζεται ένας ενήλικας ημερησίως;",answer:15,tolerance:5,unit:"μg",category:"Υγεία"},
+  {q:"Πόσα ml νερό πρέπει να πίνουμε ημερησίως;",answer:2000,tolerance:300,unit:"ml",category:"Υγεία"},
+  {q:"Πόσα λεπτά άσκησης ανά εβδομάδα συνιστά η ΠΟΥ;",answer:150,tolerance:20,unit:"λεπτά/εβδ.",category:"Υγεία"},
+  {q:"Πόσα mg σιδήρου χρειάζεται γυναίκα ημερησίως;",answer:18,tolerance:2,unit:"mg",category:"Υγεία"},
+  // ── ΑΥΤΟΚΙΝΗΤΑ 2 ──
+  {q:"Πόσα km/h φτάνει ένα αυτοκίνητο Formula 1 σε κατευθείαν;",answer:360,tolerance:20,unit:"km/h",category:"Αυτοκίνητα"},
+  {q:"Πόσα δευτερόλεπτα κάνει η Porsche 911 GT3 0-100 km/h;",answer:3.4,tolerance:0.2,unit:"δευτ.",category:"Αυτοκίνητα"},
+  {q:"Πόσα km/h φτάνει η Lamborghini Huracán;",answer:325,tolerance:10,unit:"km/h",category:"Αυτοκίνητα"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η BMW;",answer:1916,tolerance:1,unit:"",category:"Αυτοκίνητα"},
+  {q:"Πόσα εκατομμύρια αυτοκίνητα πουλά η Toyota ετησίως;",answer:10,tolerance:1,unit:"εκ.",category:"Αυτοκίνητα"},
+  {q:"Πόσα km/h φτάνει ένα συνηθισμένο ηλεκτρικό σκούτερ;",answer:45,tolerance:5,unit:"km/h",category:"Αυτοκίνητα"},
+  {q:"Πόσα kg ζυγίζει ένα αυτοκίνητο F1;",answer:796,tolerance:20,unit:"kg",category:"Αυτοκίνητα"},
+  // ── ΔΙΑΤΡΟΦΗ ──
+  {q:"Πόσες θερμίδες πρέπει να τρώει ένας μέσος ενήλικας ημερησίως;",answer:2000,tolerance:200,unit:"kcal",category:"Διατροφή"},
+  {q:"Πόσα g πρωτεΐνη ανά kg σώματος συνιστάται για αθλητές;",answer:1.6,tolerance:0.2,unit:"g/kg",category:"Διατροφή"},
+  {q:"Πόσα mg νατρίου (αλάτι) ανά ημέρα συνιστά η ΠΟΥ;",answer:2000,tolerance:300,unit:"mg",category:"Διατροφή"},
+  {q:"Πόσα γραμμάρια ζάχαρη έχει ένα κουταλάκι;",answer:4,tolerance:0.5,unit:"g",category:"Διατροφή"},
+  {q:"Πόσες θερμίδες έχει 1 γραμμάριο λίπους;",answer:9,tolerance:0,unit:"kcal",category:"Διατροφή"},
+  {q:"Πόσες θερμίδες έχει 1 γραμμάριο πρωτεΐνης;",answer:4,tolerance:0,unit:"kcal",category:"Διατροφή"},
+  // ── ΠΟΛΙΤΙΚΗ ──
+  {q:"Πόσες χώρες είναι μέλη του ΟΗΕ (2024);",answer:193,tolerance:2,unit:"",category:"Πολιτική"},
+  {q:"Πόσες χώρες είναι μέλη της ΕΕ (2024);",answer:27,tolerance:0,unit:"",category:"Πολιτική"},
+  {q:"Πόσα μέλη έχει η Βουλή των Ελλήνων;",answer:300,tolerance:0,unit:"",category:"Πολιτική"},
+  {q:"Πόσα μέλη έχει η Γερουσία των ΗΠΑ;",answer:100,tolerance:0,unit:"",category:"Πολιτική"},
+  {q:"Πόσα μέλη έχει η Βουλή των Αντιπροσώπων των ΗΠΑ;",answer:435,tolerance:0,unit:"",category:"Πολιτική"},
+  {q:"Πόσα χρόνια είναι η θητεία του Προέδρου των ΗΠΑ;",answer:4,tolerance:0,unit:"χρόνια",category:"Πολιτική"},
+  {q:"Πόσα χρόνια είναι η θητεία του Έλληνα Προέδρου Δημοκρατίας;",answer:5,tolerance:0,unit:"χρόνια",category:"Πολιτική"},
+  // ── ΘΡΗΣΚΕΙΑ ──
+  {q:"Πόσα χρόνια πριν γεννήθηκε ο Ιησούς Χριστός κατά παράδοση;",answer:4,tolerance:2,unit:"π.Χ.",category:"Θρησκεία"},
+  {q:"Πόσα χρόνια ζούσε ο Μωάμεθ;",answer:63,tolerance:1,unit:"χρόνια",category:"Θρησκεία"},
+  {q:"Πόσα βιβλία περιέχει η Παλαιά Διαθήκη;",answer:39,tolerance:1,unit:"",category:"Θρησκεία"},
+  {q:"Πόσα δισεκατομμύρια χριστιανοί υπάρχουν στον κόσμο (2024);",answer:2.4,tolerance:0.2,unit:"δις",category:"Θρησκεία"},
+  {q:"Πόσα δισεκατομμύρια μουσουλμάνοι υπάρχουν στον κόσμο (2024);",answer:1.9,tolerance:0.1,unit:"δις",category:"Θρησκεία"},
+  {q:"Πόσα μέτρα ύψος έχει ο Ναός Αγίας Σοφίας;",answer:55,tolerance:3,unit:"μ.",category:"Θρησκεία"},
+  // ── ΑΣΤΡΟΝΟΜΙΑ 2 ──
+  {q:"Πόσα km είναι η διάμετρος του Ήλιου;",answer:1392000,tolerance:10000,unit:"km",category:"Αστρονομία"},
+  {q:"Πόσες φορές χωράει η Γη μέσα στον Ήλιο;",answer:1300000,tolerance:50000,unit:"",category:"Αστρονομία"},
+  {q:"Πόσα χρόνια έχει ακόμα να ζήσει ο Ήλιος (δισ.);",answer:5,tolerance:0.5,unit:"δις χρόνια",category:"Αστρονομία"},
+  {q:"Πόσα εκατομμύρια km απέχει ο Κρόνος από τον Ήλιο;",answer:1432,tolerance:20,unit:"εκ. km",category:"Αστρονομία"},
+  {q:"Πόσα δαχτυλίδια έχει ο Κρόνος;",answer:7,tolerance:1,unit:"",category:"Αστρονομία"},
+  {q:"Πόσα χρόνια ζει ένα αστέρι σαν τον Ήλιο (δισ.);",answer:10,tolerance:1,unit:"δις χρόνια",category:"Αστρονομία"},
+  {q:"Πόσες βαρύτητες (g) δέχεται αστροναύτης κατά την εκτόξευση;",answer:3,tolerance:0.5,unit:"g",category:"Αστρονομία"},
+  {q:"Πόσα km ανά ώρα κινείται η Γη γύρω από τον Ήλιο;",answer:107000,tolerance:2000,unit:"km/h",category:"Αστρονομία"},
+  // ── ΛΟΓΟΤΕΧΝΙΑ 2 ──
+  {q:"Σε ποια χρονιά εκδόθηκε «Το Έγκλημα και η Τιμωρία»;",answer:1866,tolerance:0,unit:"",category:"Λογοτεχνία"},
+  {q:"Πόσα βιβλία έγραψε ο Σαίξπηρ;",answer:37,tolerance:2,unit:"έργα",category:"Λογοτεχνία"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Σαίξπηρ;",answer:1564,tolerance:0,unit:"",category:"Λογοτεχνία"},
+  {q:"Πόσα βιβλία έχει πουλήσει η Αγκάθα Κρίστι (εκ.);",answer:2000,tolerance:200,unit:"εκ.",category:"Λογοτεχνία"},
+  {q:"Σε ποια χρονιά εκδόθηκε η «Ιλιάδα» (κατά εκτίμηση, π.Χ.);",answer:750,tolerance:25,unit:"π.Χ.",category:"Λογοτεχνία"},
+  {q:"Πόσα εκατομμύρια αντίτυπα έχει πουλήσει το «Μικρός Πρίγκιπας»;",answer:200,tolerance:20,unit:"εκ.",category:"Λογοτεχνία"},
+  {q:"Σε ποια χρονιά εκδόθηκε το «1984» του Όργουελ;",answer:1949,tolerance:0,unit:"",category:"Λογοτεχνία"},
+  {q:"Πόσες σελίδες έχει «Ο Άρχοντας των Δαχτυλιδιών» (τριλογία συνολικά);",answer:1178,tolerance:100,unit:"σελ.",category:"Λογοτεχνία"},
+  // ── ΜΑΘΗΜΑΤΙΚΑ 2 ──
+  {q:"Πόσο είναι το 17 επί 17;",answer:289,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι η τετραγωνική ρίζα του 225;",answer:15,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 2 υψωμένο στη 20η δύναμη;",answer:1048576,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 99 × 99;",answer:9801,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσες ώρες έχει ένα χρόνος;",answer:8760,tolerance:0,unit:"ώρες",category:"Μαθηματικά"},
+  {q:"Πόσα δευτερόλεπτα έχει μία μέρα;",answer:86400,tolerance:0,unit:"δευτ.",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 12 υψωμένο στη 3η δύναμη;",answer:1728,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσες διαγώνιοι έχει ένα εξάγωνο;",answer:9,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το άθροισμα γωνιών πενταγώνου;",answer:540,tolerance:0,unit:"°",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 1000 ÷ 7 (στρογγυλ.);",answer:143,tolerance:1,unit:"",category:"Μαθηματικά"},
+  // ── ΖΩΟΛΟΓΙΑ ──
+  {q:"Πόσα kg ζυγίζει ένας λέοντας;",answer:190,tolerance:20,unit:"kg",category:"Ζωολογία"},
+  {q:"Πόσα km/h τρέχει ένα λιοντάρι;",answer:80,tolerance:5,unit:"km/h",category:"Ζωολογία"},
+  {q:"Πόσα χρόνια ζει ένα γεράκι;",answer:20,tolerance:3,unit:"χρόνια",category:"Ζωολογία"},
+  {q:"Πόσα μέτρα ύψος είναι μια καμηλοπάρδαλη;",answer:5.5,tolerance:0.5,unit:"μ.",category:"Ζωολογία"},
+  {q:"Πόσα kg ζυγίζει ένας πολικός αρκούδος;",answer:450,tolerance:50,unit:"kg",category:"Ζωολογία"},
+  {q:"Πόσα χρόνια ζει ένας γορίλας;",answer:40,tolerance:5,unit:"χρόνια",category:"Ζωολογία"},
+  {q:"Πόσα αυγά γεννά μια χελώνα ανά φωλιά;",answer:110,tolerance:30,unit:"",category:"Ζωολογία"},
+  {q:"Πόσα km/h τρέχει ένα ιπποπόταμος;",answer:30,tolerance:5,unit:"km/h",category:"Ζωολογία"},
+  {q:"Πόσα kg ζυγίζει ένας στρουθοκάμηλος;",answer:120,tolerance:15,unit:"kg",category:"Ζωολογία"},
+  {q:"Πόσα μέτρα μήκος φτάνει ένας κροκόδειλος Νείλου;",answer:5,tolerance:0.5,unit:"μ.",category:"Ζωολογία"},
+  {q:"Πόσα χρόνια ζει ένα άλογο;",answer:25,tolerance:5,unit:"χρόνια",category:"Ζωολογία"},
+  {q:"Πόσα km/h κολυμπά ένα δελφίνι;",answer:40,tolerance:5,unit:"km/h",category:"Ζωολογία"},
+  // ── ΓΛΩΣΣΟΛΟΓΙΑ ──
+  {q:"Πόσες γλώσσες υπάρχουν στον κόσμο;",answer:7000,tolerance:200,unit:"",category:"Γλωσσολογία"},
+  {q:"Πόσα εκατομμύρια άνθρωποι μιλούν μανδαρινικά;",answer:920,tolerance:30,unit:"εκ.",category:"Γλωσσολογία"},
+  {q:"Πόσα εκατομμύρια άνθρωποι μιλούν αγγλικά ως μητρική;",answer:380,tolerance:20,unit:"εκ.",category:"Γλωσσολογία"},
+  {q:"Πόσα γράμματα έχει το αγγλικό αλφάβητο;",answer:26,tolerance:0,unit:"",category:"Γλωσσολογία"},
+  {q:"Πόσα γράμματα έχει το ελληνικό αλφάβητο;",answer:24,tolerance:0,unit:"",category:"Γλωσσολογία"},
+  {q:"Πόσα εκατομμύρια άνθρωποι μιλούν ισπανικά;",answer:500,tolerance:30,unit:"εκ.",category:"Γλωσσολογία"},
+  {q:"Πόσα εκατομμύρια άνθρωποι μιλούν αραβικά;",answer:370,tolerance:20,unit:"εκ.",category:"Γλωσσολογία"},
+  // ── ΑΓΡΟΤΙΚΑ ──
+  {q:"Πόσα kg σιτάρι παράγει ένα στρέμμα κατά μέσο όρο;",answer:350,tolerance:50,unit:"kg/στρέμμα",category:"Αγροτικά"},
+  {q:"Πόσα kg ελιές χρειάζονται για 1 λίτρο ελαιόλαδο;",answer:5,tolerance:0.5,unit:"kg",category:"Αγροτικά"},
+  {q:"Πόσες τόνους σιτάρι παράγει η Ελλάδα ετησίως;",answer:1500000,tolerance:100000,unit:"τόνους",category:"Αγροτικά"},
+  {q:"Πόσα εκατομμύρια τόνους σιτάρι παράγει η Κίνα ετησίως;",answer:137,tolerance:5,unit:"εκ. τόνους",category:"Αγροτικά"},
+  {q:"Πόσα kg μέλι παράγει μια κυψέλη ετησίως;",answer:25,tolerance:5,unit:"kg",category:"Αγροτικά"},
+  // ── ΑΡΙΘΜΟΙ ΚΟΣΜΟΥ ──
+  {q:"Πόσα δισεκατομμύρια άνθρωποι ζουν στη Γη (2024);",answer:8.1,tolerance:0.1,unit:"δις",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στην Ινδία;",answer:1430,tolerance:20,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στις ΗΠΑ;",answer:335,tolerance:5,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στη Βραζιλία;",answer:215,tolerance:5,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στη Νιγηρία;",answer:225,tolerance:10,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στη Γερμανία;",answer:84,tolerance:2,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Πόσα εκατομμύρια άνθρωποι ζουν στη Γαλλία;",answer:68,tolerance:2,unit:"εκ.",category:"Πληθυσμός"},
+  {q:"Ποια είναι η πόλη με τον μεγαλύτερο πληθυσμό στον κόσμο (Τόκιο, εκ.);",answer:37,tolerance:2,unit:"εκ.",category:"Πληθυσμός"},
+  // ── ΝΑΥΤΙΛΙΑ ──
+  {q:"Πόσα μέτρα μήκος έχει το μεγαλύτερο κρουαζιερόπλοιο (Wonder of the Seas);",answer:362,tolerance:5,unit:"μ.",category:"Ναυτιλία"},
+  {q:"Πόσα km/h μπορεί να κάνει ένα φορτηγό πλοίο;",answer:28,tolerance:5,unit:"km/h",category:"Ναυτιλία"},
+  {q:"Πόσα μέτρα μήκος είχε ο Τιτανικός;",answer:269,tolerance:5,unit:"μ.",category:"Ναυτιλία"},
+  {q:"Σε ποια χρονιά βυθίστηκε ο Τιτανικός;",answer:1912,tolerance:0,unit:"",category:"Ναυτιλία"},
+  {q:"Πόσα χρόνια χρειάστηκαν για να ανακαλυφθεί το ναυάγιο Τιτανικού;",answer:73,tolerance:2,unit:"χρόνια",category:"Ναυτιλία"},
+  // ── ΕΝΕΡΓΕΙΑ ──
+  {q:"Πόσα GW ηλεκτρικής ενέργειας καταναλώνει η Ελλάδα ετησίως (TWh);",answer:50,tolerance:5,unit:"TWh",category:"Ενέργεια"},
+  {q:"Πόσα % της ενέργειας παράγεται από ανανεώσιμες πηγές παγκοσμίως (2024);",answer:30,tolerance:3,unit:"%",category:"Ενέργεια"},
+  {q:"Πόση ενέργεια παράγει ένα ηλιακό πάνελ 400W σε μια ηλιόλουστη μέρα (kWh);",answer:2,tolerance:0.5,unit:"kWh",category:"Ενέργεια"},
+  {q:"Πόσα MW παράγει ένας τυπικός πυρηνικός αντιδραστήρας;",answer:1000,tolerance:100,unit:"MW",category:"Ενέργεια"},
+  {q:"Πόσα χρόνια αρκεί το ουράνιο ενός πυρηνικού σταθμού;",answer:3,tolerance:0.5,unit:"χρόνια",category:"Ενέργεια"},
+  // ── ΧΡΗΜΑΤΑ ──
+  {q:"Πόσα ευρώ είναι ο κατώτατος μισθός στην Ελλάδα (2024);",answer:830,tolerance:30,unit:"€",category:"Εργασία"},
+  {q:"Πόσα ευρώ είναι ο μέσος μισθός στη Γερμανία (2024);",answer:4000,tolerance:200,unit:"€",category:"Εργασία"},
+  {q:"Πόσα % ανεργία είχε η Ελλάδα το 2013 (ιστορικό max);",answer:27.5,tolerance:1,unit:"%",category:"Εργασία"},
+  {q:"Πόσα % φόρος ΦΠΑ ισχύει στην Ελλάδα (βασικός);",answer:24,tolerance:0,unit:"%",category:"Εργασία"},
+  {q:"Πόσα ευρώ κοστίζει ένα μέσο σπίτι στο κέντρο της Αθήνας (€/m²);",answer:3500,tolerance:500,unit:"€/m²",category:"Εργασία"},
+  // ── ΔΙΑΣΤΗΜΑ 2 ──
+  {q:"Πόσα kg ζύγιζε η στολή του Νιλ Άρμστρονγκ;",answer:81,tolerance:5,unit:"kg",category:"Διάστημα"},
+  {q:"Πόσα λεπτά χρειάστηκε ο Γκαγκάριν για να ολοκληρώσει την πρώτη περιφορά;",answer:89,tolerance:2,unit:"λεπτά",category:"Διάστημα"},
+  {q:"Πόσα km ύψος έφτασε ο Felix Baumgartner στο άλμα του;",answer:39,tolerance:1,unit:"km",category:"Διάστημα"},
+  {q:"Πόσα χρόνια έζησε ο Stephen Hawking;",answer:76,tolerance:0,unit:"χρόνια",category:"Διάστημα"},
+  {q:"Πόσα εκατομμύρια km απέχει ο Ερμής από τον Ήλιο;",answer:57.9,tolerance:1,unit:"εκ. km",category:"Διάστημα"},
+  // ── ΥΠΟΛΟΓΙΣΤΕΣ ──
+  {q:"Πόσα bits έχει ένα byte;",answer:8,tolerance:0,unit:"bits",category:"Πληροφορική"},
+  {q:"Πόσα bytes έχει ένα Kilobyte;",answer:1024,tolerance:0,unit:"bytes",category:"Πληροφορική"},
+  {q:"Πόσα MHz ήταν ο πρώτος Pentium (1993);",answer:60,tolerance:5,unit:"MHz",category:"Πληροφορική"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Wikipedia;",answer:2001,tolerance:0,unit:"",category:"Πληροφορική"},
+  {q:"Πόσα εκατομμύρια άρθρα έχει η αγγλική Wikipedia (2024);",answer:6.7,tolerance:0.3,unit:"εκ.",category:"Πληροφορική"},
+  // ── ΕΛΛΗΝΙΚΗ ΓΑΣΤΡΟΝΟΜΙΑ ──
+  {q:"Πόσα γραμμάρια ζυγίζει μια τυπική μερίδα μουσακά;",answer:350,tolerance:50,unit:"g",category:"Ελληνική Γαστρονομία"},
+  {q:"Πόσα εκατομμύρια τόνους ελιές παράγει η Ελλάδα ετησίως;",answer:2.5,tolerance:0.5,unit:"εκ. τόνους",category:"Ελληνική Γαστρονομία"},
+  {q:"Πόσα % του παγκόσμιου ελαιόλαδου παράγει η Ελλάδα;",answer:20,tolerance:3,unit:"%",category:"Ελληνική Γαστρονομία"},
+  {q:"Πόσα χρόνια παλαίωσης χρειάζεται ένα καλό κρητικό κρασί;",answer:5,tolerance:2,unit:"χρόνια",category:"Ελληνική Γαστρονομία"},
+  {q:"Πόσα γραμμάρια τυρί χρειάζεται για μια κλασική ελληνική σαλάτα (φέτα);",answer:80,tolerance:20,unit:"g",category:"Ελληνική Γαστρονομία"},
+  // ── ΣΠΟΡ 3 ──
+  {q:"Πόσα cm ύψος είναι το φιλέ βόλεϊ γυναικών;",answer:224,tolerance:2,unit:"cm",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι το γήπεδο ποδοσφαίρου (μήκος);",answer:105,tolerance:5,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι το γήπεδο ποδοσφαίρου (πλάτος);",answer:68,tolerance:5,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα γκολ έχει πετύχει ο Βαν Νίσελρόι στη καριέρα;",answer:376,tolerance:10,unit:"",category:"Αθλητισμός"},
+  {q:"Πόσα χρόνια άλμα έχει το παγκόσμιο ρεκόρ (Mike Powell);",answer:1991,tolerance:0,unit:"",category:"Αθλητισμός"},
+  // ── ΙΑΤΡΙΚΗ 2 ──
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η ινσουλίνη;",answer:1921,tolerance:0,unit:"",category:"Ιατρική"},
+  {q:"Πόσα mg είναι η θεραπευτική δόση παρακεταμόλης;",answer:500,tolerance:0,unit:"mg",category:"Ιατρική"},
+  {q:"Πόσα χρόνια έζησε ο πιο μεγάλος γέρος που έχει καταγραφεί (Jeanne Calment);",answer:122,tolerance:0,unit:"χρόνια",category:"Ιατρική"},
+  {q:"Πόσα χρόνια διαρκεί κατά μέσο όρο η εγκυμοσύνη (εβδομάδες);",answer:40,tolerance:0,unit:"εβδομάδες",category:"Ιατρική"},
+  {q:"Πόσα mg ασπιρίνης χρησιμοποιούνται για αντιαιμοπεταλιακή αγωγή;",answer:100,tolerance:0,unit:"mg",category:"Ιατρική"},
+  // ── ΧΗΜΕΙΑ ──
+  {q:"Πόσα στοιχεία βρίσκονται στη φύση (μη συνθετικά);",answer:94,tolerance:1,unit:"",category:"Χημεία"},
+  {q:"Ποια είναι η πυκνότητα του νερού (g/cm³);",answer:1,tolerance:0,unit:"g/cm³",category:"Χημεία"},
+  {q:"Ποιο είναι το pH του καθαρού νερού;",answer:7,tolerance:0,unit:"",category:"Χημεία"},
+  {q:"Πόσα °C βράζει το αλκοόλ (αιθανόλη);",answer:78.4,tolerance:0.5,unit:"°C",category:"Χημεία"},
+  {q:"Ποιο είναι το ατομικό αριθμό του σιδήρου;",answer:26,tolerance:0,unit:"",category:"Χημεία"},
+  {q:"Ποια είναι η πυκνότητα του αέρα (kg/m³);",answer:1.225,tolerance:0.02,unit:"kg/m³",category:"Χημεία"},
+  // ── ΟΙΚΟΛΟΓΙΑ ──
+  {q:"Πόσα % των ειδών στη Γη έχουν εξαφανιστεί;",answer:99,tolerance:0.5,unit:"%",category:"Οικολογία"},
+  {q:"Πόσα είδη θαλάσσιων χελωνών υπάρχουν;",answer:7,tolerance:0,unit:"",category:"Οικολογία"},
+  {q:"Πόσα % των κοραλλιογενών υφάλων έχουν καταστραφεί;",answer:50,tolerance:5,unit:"%",category:"Οικολογία"},
+  {q:"Πόσα εκατομμύρια τόνους πλαστικού καταλήγουν στον ωκεανό ετησίως;",answer:8,tolerance:1,unit:"εκ. τόνοι",category:"Οικολογία"},
+  {q:"Πόσα χρόνια χρειάζεται να αποσυντεθεί ένα τσιγαριλίκι;",answer:10,tolerance:2,unit:"χρόνια",category:"Οικολογία"},
+];
+
+
+// ── STATE ──
+let myName='', myId='', roomCode='', isHost=false;
+let gameState=null, pollInterval=null, timerInterval=null;
+let timerLeft=60, hasSubmitted=false;
+let allQuestions=[];
+
+// ── FIREBASE CONFIG ──
+// Αντικατέστησε τα παρακάτω με τα δικά σου στοιχεία από το Firebase Console
+const FIREBASE_URL = 'https://range-90b00-default-rtdb.europe-west1.firebasedatabase.app/';
+
+async function ss(key, val){
+  const url = `${FIREBASE_URL}/${key}.json`;
+  const r = await fetch(url, {method:'PUT', body:JSON.stringify(val), headers:{'Content-Type':'application/json'}});
+  if(!r.ok) throw new Error('Firebase write failed: ' + r.status);
+  return true;
+}
+async function sg(key){
+  const url = `${FIREBASE_URL}/${key}.json`;
+  const r = await fetch(url);
+  if(!r.ok) return null;
+  const data = await r.json();
+  return data;
+}
+async function sd(key){
+  const url = `${FIREBASE_URL}/${key}.json`;
+  await fetch(url, {method:'DELETE'});
+}
+
+// ── UTILS ──
+function showScreen(id){
+  ['screen-lobby','screen-host-setup','screen-waiting','screen-game','screen-results']
+    .forEach(s=>document.getElementById(s).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function genId(){return Math.random().toString(36).substr(2,9)}
+function genCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s;
+}
+function showToast(msg,ms=2500){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),ms);
+}
+function shuffle(arr){return arr.sort(()=>Math.random()-.5)}
+function stopPoll(){if(pollInterval){clearInterval(pollInterval);pollInterval=null}}
+function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null}}
+
+// ── QUESTIONS DB ──
+// Built-ins stay in memory. User-added saved in localStorage (local only).
+async function loadQuestions(){
+  if(allQuestions.length>0) return allQuestions;
+  let userAdded = [];
+  try { userAdded = JSON.parse(localStorage.getItem('range_user_questions')||'[]'); } catch(e){}
+  allQuestions = shuffle([...BUILTIN_QUESTIONS, ...userAdded]);
+  return allQuestions;
+}
+
+async function submitNewQuestion(){
+  const cat=document.getElementById('nq-cat').value.trim()||'Γενικά';
+  const text=document.getElementById('nq-text').value.trim();
+  const ans=parseFloat(document.getElementById('nq-answer').value);
+  const tol=parseFloat(document.getElementById('nq-tol').value)||0;
+  const unit=document.getElementById('nq-unit').value.trim();
+  if(!text||isNaN(ans)){alert('Συμπλήρωσε τουλάχιστον ερώτηση και απάντηση!');return;}
+  const newQ={q:text,answer:ans,tolerance:tol,unit,category:cat};
+  let userAdded = [];
+  try { userAdded = JSON.parse(localStorage.getItem('range_user_questions')||'[]'); } catch(e){}
+  userAdded.push(newQ);
+  localStorage.setItem('range_user_questions', JSON.stringify(userAdded));
+  allQuestions.push(newQ);
+  document.getElementById('nq-text').value='';
+  document.getElementById('nq-answer').value='';
+  document.getElementById('nq-tol').value='';
+  document.getElementById('nq-unit').value='';
+  showToast('✓ Ερώτηση προστέθηκε!');
+}
+
+// ── LOBBY ──
+function lobbyTab(tab){
+  document.querySelectorAll('#screen-lobby .tab').forEach((t,i)=>{
+    t.classList.toggle('active',i===(tab==='play'?0:1));
+  });
+  document.getElementById('lobby-play').classList.toggle('hidden',tab!=='play');
+  document.getElementById('lobby-questions').classList.toggle('hidden',tab!=='questions');
+
+}
+
+function toggleJoin(){
+  document.getElementById('join-panel').classList.toggle('hidden');
+}
+
+async function goHostSetup(){
+  myName=document.getElementById('player-name').value.trim();
+  if(!myName){alert('Βάλε όνομα παίκτη!');return;}
+  showScreen('screen-host-setup');
+  await loadQuestions();
+  const info=document.getElementById('q-db-info');
+  info.textContent=`✓ ${allQuestions.length} ερωτήσεις διαθέσιμες — θα επιλεγούν τυχαία.`;
+  document.getElementById('create-btn').disabled=false;
+}
+
+function toggleEndMode(){
+  const m=document.getElementById('end-mode').value;
+  document.getElementById('rounds-field').classList.toggle('hidden',m!=='rounds');
+  document.getElementById('points-field').classList.toggle('hidden',m!=='points');
+}
+
+async function createRoom(){
+  myId=genId(); isHost=true; roomCode=genCode();
+  await loadQuestions();
+  const endMode=document.getElementById('end-mode').value;
+  const numRounds=parseInt(document.getElementById('num-rounds').value)||6;
+  const winPoints=parseInt(document.getElementById('win-points').value)||20;
+  const qTime=parseInt(document.getElementById('q-time').value)||60;
+
+  const shuffled=shuffle([...allQuestions]);
+  const cap = endMode==='rounds' ? numRounds : 20;
+  // Store questions separately (compact)
+  const qs = shuffled.slice(0,cap).map(q=>({
+    q:q.q, a:q.answer, t:q.tolerance||0, u:q.unit||'', c:q.category||''
+  }));
+
+  // Meta: only players, status, settings, round info — no questions
+  const meta={
+    code:roomCode, hostId:myId,
+    status:'waiting',
+    settings:{endMode,numRounds,winPoints,qTime},
+    currentRound:0,
+    players:{[myId]:{name:myName,score:0,isHost:true}},
+    answers:{},
+    roundResults:null,
+    lastUpdate:Date.now()
+  };
+
+  const btn=document.getElementById('create-btn');
+  btn.disabled=true; btn.textContent='Αποθήκευση...';
+
+  try {
+    await ss('room:'+roomCode, meta);
+    await ss('room:'+roomCode+':q', qs);
+  } catch(e) {
+    btn.disabled=false; btn.textContent='Δημιουργία →';
+    alert('Σφάλμα: ' + e.message);
+    return;
+  }
+
+  // Reconstruct full gameState locally
+  gameState={...meta, questions: qs.map(q=>({q:q.q,answer:q.a,tolerance:q.t,unit:q.u,category:q.c}))};
+  showWaiting();
+}
+
+async function joinRoom(){
+  myName=document.getElementById('player-name').value.trim();
+  if(!myName){alert('Βάλε όνομα παίκτη!');return;}
+  const code=document.getElementById('join-code').value.trim().toUpperCase();
+  if(code.length<4){alert('Βάλε κωδικό δωματίου!');return;}
+  myId=genId(); isHost=false; roomCode=code;
+  const meta=await sg('room:'+code);
+  if(!meta){alert('Δεν βρέθηκε δωμάτιο με αυτόν τον κωδικό!');return;}
+  if(meta.status!=='waiting'){alert('Το παιχνίδι έχει ήδη ξεκινήσει!');return;}
+  meta.players[myId]={name:myName,score:0,isHost:false};
+  meta.lastUpdate=Date.now();
+  await ss('room:'+code,meta);
+  // Load questions separately
+  const qs=await sg('room:'+code+':q')||[];
+  gameState={...meta, questions:qs.map(q=>({q:q.q,answer:q.a,tolerance:q.t,unit:q.u,category:q.c}))};
+  showWaiting();
+}
+
+// ── WAITING ──
+function showWaiting(){
+  showScreen('screen-waiting');
+  document.getElementById('display-room-code').textContent=roomCode;
+  if(isHost){
+    document.getElementById('host-start-wrap').classList.remove('hidden');
+    document.getElementById('guest-wait-note').classList.add('hidden');
+  } else {
+    document.getElementById('host-start-wrap').classList.add('hidden');
+    document.getElementById('guest-wait-note').classList.remove('hidden');
+  }
+  startPollingWaiting();
+}
+
+function copyCode(){
+  navigator.clipboard.writeText(roomCode).then(()=>showToast('Κωδικός αντιγράφηκε! 📋'));
+}
+
+function renderWaitingPlayers(players){
+  const wrap=document.getElementById('waiting-players');
+  wrap.innerHTML='';
+  Object.values(players).forEach(p=>{
+    const d=document.createElement('div');
+    d.className='player-chip'+(p.isHost?' host':'');
+    d.innerHTML=`<span class="pip"></span>${p.name}${p.isHost?' 👑':''}`;
+    wrap.appendChild(d);
+  });
+  const n=Object.keys(players).length;
+  const btn=document.getElementById('start-btn');
+  if(btn){
+    btn.disabled=n<2;
+    document.getElementById('start-note').textContent=
+      n<2?'Χρειάζονται τουλάχιστον 2 παίκτες':`${n} παίκτες έτοιμοι — μπορείς να ξεκινήσεις!`;
+  }
+}
+
+function startPollingWaiting(){
+  stopPoll();
+  const check=async()=>{
+    const meta=await sg('room:'+roomCode);
+    if(!meta)return;
+    // Keep questions from local gameState (already loaded)
+    gameState={...meta, questions:gameState?.questions||[]};
+    renderWaitingPlayers(meta.players);
+    if(meta.status==='question'){
+      stopPoll();
+      enterGame();
+    }
+  };
+  check();
+  pollInterval=setInterval(check,2000);
+}
+
+async function startGame(){
+  const meta=await sg('room:'+roomCode);
+  if(!meta)return;
+  meta.status='question';
+  meta.currentRound=0;
+  meta.answers={};
+  meta.roundResults=null;
+  meta.lastUpdate=Date.now();
+  await ss('room:'+roomCode,meta);
+  gameState={...meta, questions:gameState.questions};
+  stopPoll();
+  enterGame();
+}
+
+// ── GAME ──
+function enterGame(){
+  showScreen('screen-game');
+  hasSubmitted=false;
+  renderGameRound();
+  startPollingGame();
+}
+
+function renderGameRound(){
+  if(!gameState)return;
+  const {questions,currentRound,settings,players}=gameState;
+  const q=questions[currentRound];
+  if(!q)return;
+
+  // Header
+  const total=settings.endMode==='rounds'?questions.length:'∞';
+  document.getElementById('round-label').textContent=`Γύρος ${currentRound+1}${settings.endMode==='rounds'?' / '+total:''}`;
+  document.getElementById('progress-label').textContent=
+    settings.endMode==='points'?`Στόχος: ${settings.winPoints} πόντοι`:'';
+
+  // Top bar
+  const tb=document.getElementById('top-bar');
+  tb.innerHTML='';
+  Object.values(players).sort((a,b)=>b.score-a.score).forEach(p=>{
+    const c=document.createElement('div');
+    c.className='top-chip'+(p.name===myName?' me':'');
+    c.innerHTML=`<span>${p.name}</span><span class="top-chip-score">${p.score}π</span>`;
+    tb.appendChild(c);
+  });
+
+  // Question
+  document.getElementById('q-category').textContent=q.category||'—';
+  document.getElementById('q-text').textContent=q.q;
+
+  // Reset inputs
+  hasSubmitted=false;
+  const minEl=document.getElementById('ans-min');
+  const maxEl=document.getElementById('ans-max');
+  minEl.value=''; minEl.disabled=false;
+  maxEl.value=''; maxEl.disabled=false;
+  document.getElementById('range-preview').classList.add('hidden');
+  document.getElementById('answer-card').classList.remove('hidden');
+  document.getElementById('submit-btn').classList.remove('hidden');
+  document.getElementById('submit-btn').disabled=false;
+  document.getElementById('submitted-msg').classList.add('hidden');
+  document.getElementById('answers-tally').classList.remove('hidden');
+  document.getElementById('answers-tally').textContent='0 / '+Object.keys(players).length+' απαντήσεις';
+
+  // Host control
+  if(isHost){
+    document.getElementById('host-ctrl').classList.remove('hidden');
+    document.getElementById('host-tally').textContent='Αναμονή απαντήσεων...';
+  }
+
+  // Round results hidden
+  document.getElementById('round-results').classList.add('hidden');
+
+  // Timer
+  startTimer(settings.qTime||60);
+}
+
+function startTimer(secs){
+  stopTimer();
+  timerLeft=secs;
+  const fill=document.getElementById('timer-fill');
+  const num=document.getElementById('timer-num');
+  const update=()=>{
+    const pct=(timerLeft/secs)*100;
+    fill.style.width=pct+'%';
+    fill.className='timer-fill'+(timerLeft<=15?' warn':'');
+    num.textContent=timerLeft;
+    if(timerLeft<=0){
+      stopTimer();
+      lockAnswerInputs();
+      autoReveal();
+    }
+    timerLeft--;
+  };
+  update();
+  timerInterval=setInterval(update,1000);
+}
+
+function lockAnswerInputs(){
+  document.getElementById('ans-min').disabled=true;
+  document.getElementById('ans-max').disabled=true;
+  const btn=document.getElementById('submit-btn');
+  if(btn) btn.disabled=true;
+  updateRangeDisplay();
+}
+
+async function autoReveal(){
+  if(isHost) await revealAnswers();
+}
+
+function updateRangeDisplay(){
+  const mn=parseFloat(document.getElementById('ans-min').value);
+  const mx=parseFloat(document.getElementById('ans-max').value);
+  const preview=document.getElementById('range-preview');
+  const previewText=document.getElementById('range-preview-text');
+  const previewSpan=document.getElementById('range-preview-span');
+  if(isNaN(mn)&&isNaN(mx)){preview.classList.add('hidden');return;}
+  preview.classList.remove('hidden');
+  if(!isNaN(mn)&&!isNaN(mx)){
+    if(mn===mx){
+      previewText.textContent=mn;
+      previewSpan.textContent='(ακριβής απάντηση)';
+    } else if(mn<mx){
+      previewText.textContent=mn+' — '+mx;
+      previewSpan.textContent='(εύρος: '+(mx-mn)+')';
+    } else {
+      previewText.textContent='⚠ Το Από > Έως';
+      previewSpan.textContent='';
+    }
+  } else {
+    previewText.textContent=(!isNaN(mn)?mn:'?')+' — '+(!isNaN(mx)?mx:'?');
+    previewSpan.textContent='';
+  }
+}
+
+async function submitAnswer(){
+  const mn=parseFloat(document.getElementById('ans-min').value);
+  const mx=parseFloat(document.getElementById('ans-max').value);
+  if(isNaN(mn)||isNaN(mx)){alert('Συμπλήρωσε και τα δύο πεδία!');return;}
+  if(mn>mx){alert('Το «Από» πρέπει να είναι μικρότερο ή ίσο με το «Έως»!');return;}
+
+  hasSubmitted=true;
+  // Lock inputs
+  document.getElementById('ans-min').disabled=true;
+  document.getElementById('ans-max').disabled=true;
+  document.getElementById('submit-btn').classList.add('hidden');
+  document.getElementById('submitted-msg').classList.remove('hidden');
+
+  const meta=await sg('room:'+roomCode);
+  if(!meta)return;
+  meta.answers[myId]={min:mn,max:mx,name:myName,submittedAt:Date.now()};
+  meta.lastUpdate=Date.now();
+  await ss('room:'+roomCode,meta);
+  gameState={...meta, questions:gameState.questions};
+}
+
+function startPollingGame(){
+  stopPoll();
+  const check=async()=>{
+    const meta=await sg('room:'+roomCode);
+    if(!meta)return;
+    const prev=gameState;
+    const localQs=gameState?.questions||[];
+    gameState={...meta, questions:localQs};
+
+    const allAnswers=Object.entries(meta.answers||{}).filter(([k])=>k!=='_init');
+    const nAnswers=allAnswers.length;
+    const nPlayers=Object.keys(meta.players).length;
+    const tallyTxt=nAnswers+' / '+nPlayers+' απαντήσεις';
+    const tallyEl=document.getElementById('answers-tally');
+    if(tallyEl) tallyEl.textContent=tallyTxt;
+    if(isHost){const ht=document.getElementById('host-tally');if(ht)ht.textContent=tallyTxt;}
+
+    // Auto-reveal when all answered (host only)
+    if(isHost && nAnswers>=nPlayers && meta.status==='question'){
+      stopTimer(); await revealAnswers(); return;
+    }
+    // Guests: show results when host reveals
+    if(!isHost && meta.status==='revealing' && prev?.status!=='revealing'){
+      stopTimer(); showRoundResults(gameState);
+    }
+    // Guests: next round triggered by host
+    if(!isHost && meta.status==='question' && meta.currentRound!==(prev?.currentRound??-1)){
+      hasSubmitted=false; renderGameRound();
+    }
+    if(meta.status==='gameover'){
+      stopPoll(); stopTimer(); showFinalResults(gameState);
+    }
+  };
+  check();
+  pollInterval=setInterval(check,1500);
+}
+
+// ── SCORING ──
+function scoreRound(q, answers){
+  const correct=q.answer;
+  const tol=q.tolerance||0;
+  const acceptMin=correct-tol, acceptMax=correct+tol;
+
+  let results=[];
+  Object.entries(answers||{}).forEach(([pid,ans])=>{
+    if(pid==='_init') return; // skip sentinel
+    const {min,max,name}=ans;
+    const exact=(min===max && min===correct);
+    const inRange=(min<=acceptMax && max>=acceptMin);
+    const span=max-min;
+    results.push({pid,name,min,max,span,exact,inRange,pts:0});
+  });
+
+  // Find exact winners
+  const exactOnes=results.filter(r=>r.exact);
+  exactOnes.forEach(r=>r.pts=5);
+
+  // Among non-exact, find best span that is in range
+  const rangeOnes=results.filter(r=>!r.exact && r.inRange);
+  if(rangeOnes.length>0){
+    const minSpan=Math.min(...rangeOnes.map(r=>r.span));
+    rangeOnes.forEach(r=>{
+      r.pts = (r.span===minSpan) ? 3 : 1;
+    });
+  }
+
+  return results;
+}
+
+async function revealAnswers(){
+  const meta=await sg('room:'+roomCode);
+  if(!meta) return;
+  if(meta.status==='revealing'||meta.status==='gameover') return;
+  const q=gameState.questions[meta.currentRound];
+  if(!meta.answers) meta.answers={};
+  const scored=scoreRound(q, meta.answers);
+  scored.forEach(r=>{if(meta.players[r.pid]) meta.players[r.pid].score+=r.pts;});
+  meta.roundResults=scored;
+  meta.status='revealing';
+  meta.lastUpdate=Date.now();
+  await ss('room:'+roomCode,meta);
+  gameState={...meta, questions:gameState.questions};
+  showRoundResults(gameState);
+}
+
+function showRoundResults(state){
+  stopTimer();
+  const q=state.questions[state.currentRound];
+  const results=state.roundResults||[];
+
+  document.getElementById('round-results').classList.remove('hidden');
+  document.getElementById('answer-card').classList.add('hidden');
+  if(isHost) document.getElementById('host-ctrl').classList.add('hidden');
+
+  // Correct answer display
+  document.getElementById('correct-display').textContent=
+    q.answer+(q.unit?' '+q.unit:'');
+  document.getElementById('tolerance-display').textContent=
+    q.tolerance>0?`(±${q.tolerance} ${q.unit||''} αποδεκτό)`:'(ακριβής απάντηση μόνο)';
+
+  // Visualization
+  renderViz(q, results);
+
+  // Result cards
+  const list=document.getElementById('result-list');
+  list.innerHTML='';
+  results.sort((a,b)=>b.pts-a.pts).forEach(r=>{
+    const d=document.createElement('div');
+    let cls='result-row',badge='',ptsCls='pts-0';
+    if(r.exact){cls+=' exact';badge='<span class="rr-badge badge-exact">Ακριβές!</span>';ptsCls='pts-5';}
+    else if(r.pts===3){cls+=' inrange';badge='<span class="rr-badge badge-best">Καλύτερο εύρος</span>';ptsCls='pts-3';}
+    else if(r.pts===1){cls+=' inrange';badge='<span class="rr-badge badge-ok">Εντός εύρους</span>';ptsCls='pts-1';}
+    else{cls+=' wrong';badge='<span class="rr-badge badge-wrong">Εκτός</span>';}
+    const rangeStr=r.min===r.max?`${r.min}`:`${r.min} — ${r.max}`;
+    d.className=cls;
+    d.innerHTML=`
+      <div class="rr-pts ${ptsCls}">+${r.pts}</div>
+      <div class="rr-info">
+        <div class="rr-name">${r.name}${r.name===myName?' (εγώ)':''}</div>
+        <div class="rr-range">${rangeStr} ${q.unit||''}</div>
+      </div>
+      ${badge}`;
+    list.appendChild(d);
+  });
+
+  // Leaderboard
+  renderLeaderboard('mid-lb', state.players, results);
+
+  // Next round controls
+  if(isHost){
+    document.getElementById('host-next-wrap').classList.remove('hidden');
+    document.getElementById('guest-next-note').classList.add('hidden');
+    // Update next button label
+    const isLast=checkGameOver(state);
+    document.querySelector('#host-next-wrap .btn').textContent=
+      isLast?'Δείτε τα Αποτελέσματα →':'Επόμενος Γύρος →';
+  } else {
+    document.getElementById('host-next-wrap').classList.add('hidden');
+    document.getElementById('guest-next-note').classList.remove('hidden');
+  }
+}
+
+function checkGameOver(state){
+  const {settings,questions,currentRound,players}=state;
+  if(settings.endMode==='rounds' && currentRound>=questions.length-1) return true;
+  if(settings.endMode==='points'){
+    const maxScore=Math.max(...Object.values(players).map(p=>p.score));
+    if(maxScore>=settings.winPoints) return true;
+  }
+  return false;
+}
+
+async function nextRound(){
+  const meta=await sg('room:'+roomCode);
+  if(!meta)return;
+  const fullState={...meta, questions:gameState.questions};
+
+  if(checkGameOver(fullState)){
+    meta.status='gameover';
+    meta.lastUpdate=Date.now();
+    await ss('room:'+roomCode,meta);
+    stopPoll();
+    showFinalResults(fullState);
+    return;
+  }
+
+  meta.currentRound++;
+  meta.answers={"_init":true}; // Firebase needs non-null; filtered out in scoring
+  meta.roundResults=null;
+  meta.status='question';
+  meta.lastUpdate=Date.now();
+  await ss('room:'+roomCode,meta);
+  gameState={...meta, questions:gameState.questions};
+  // Host triggers renderGameRound directly (polling may have stopped)
+  hasSubmitted=false;
+  renderGameRound();
+  startPollingGame();
+}
+
+// ── VISUALIZATION ──
+function renderViz(q, results){
+  const inner=document.getElementById('viz-inner');
+  inner.innerHTML='';
+
+  // Determine axis range
+  const correct=q.answer;
+  const tol=q.tolerance||0;
+  const allMins=results.map(r=>r.min).concat([correct-tol-Math.abs(correct)*0.1]);
+  const allMaxs=results.map(r=>r.max).concat([correct+tol+Math.abs(correct)*0.1]);
+  const axMin=Math.min(...allMins);
+  const axMax=Math.max(...allMaxs);
+  const span=axMax-axMin||1;
+
+  const toX=v=>((v-axMin)/span*100).toFixed(2)+'%';
+
+  // Correct line
+  const cl=document.createElement('div');
+  cl.className='viz-correct-line';
+  cl.style.left=toX(correct);
+  const clLabel=document.createElement('div');
+  clLabel.className='viz-correct-label';
+  clLabel.style.left=toX(correct);
+  clLabel.textContent=correct+(q.unit?' '+q.unit:'');
+  inner.appendChild(cl);
+  inner.appendChild(clLabel);
+
+  // Player segments
+  const colors=['#2563a8','#1e7d4b','#c9963a','#c0392b','#7c3aed','#0891b2','#be185d','#15803d'];
+  const sortedResults=[...results].sort((a,b)=>a.min-b.min);
+  const rows=[];
+  // assign rows to avoid overlap
+  sortedResults.forEach((r,ri)=>{
+    let rowI=0;
+    while(rows[rowI]&&rows[rowI]>r.min){rowI++;}
+    rows[rowI]=r.max;
+    r._row=rowI;
+    r._color=colors[ri%colors.length];
+  });
+  const numRows=Math.max(...sortedResults.map(r=>r._row))+1||1;
+  const rowH=100/numRows;
+
+  sortedResults.forEach(r=>{
+    const seg=document.createElement('div');
+    seg.className='viz-segment';
+    const left=parseFloat(toX(r.min));
+    const right=parseFloat(toX(r.max));
+    const width=Math.max(right-left,0.5);
+    seg.style.left=toX(r.min);
+    seg.style.width=width+'%';
+    seg.style.top=(r._row*rowH+2)+'%';
+    seg.style.height=(rowH-4)+'%';
+    seg.style.background=r._color+'33';
+    seg.style.border='1.5px solid '+r._color;
+    seg.style.color=r._color;
+    seg.title=r.name+': '+r.min+(r.min!==r.max?' — '+r.max:'');
+    const nameSpan=document.createElement('span');
+    nameSpan.textContent=r.name;
+    nameSpan.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.58rem';
+    seg.appendChild(nameSpan);
+    inner.appendChild(seg);
+  });
+}
+
+// ── LEADERBOARD ──
+function renderLeaderboard(elId, players, roundResults){
+  const el=document.getElementById(elId);
+  el.innerHTML='';
+  const sorted=Object.entries(players).sort((a,b)=>b[1].score-a[1].score);
+  sorted.forEach(([pid,p],i)=>{
+    const delta=roundResults?.find(r=>r.pid===pid)?.pts||0;
+    const d=document.createElement('div');
+    d.className='lb-row'+(p.name===myName?' me':'');
+    const rankCls=['','r1','r2','r3'][i+1]||'';
+    const medal=['','🥇','🥈','🥉'][i+1]||String(i+1);
+    d.innerHTML=`
+      <div class="lb-rank ${rankCls}">${medal}</div>
+      <div class="lb-name">${p.name}${p.name===myName?' <em style="font-style:normal;font-size:.65rem;color:var(--muted)">(εγώ)</em>':''}</div>
+      <div class="lb-score">${p.score}<span class="lb-delta">${delta>0?'+'+delta:''}</span></div>`;
+    el.appendChild(d);
+  });
+}
+
+// ── FINAL ──
+function showFinalResults(state){
+  showScreen('screen-results');
+  const sorted=Object.values(state.players).sort((a,b)=>b.score-a.score);
+  const winner=sorted[0];
+  document.getElementById('winner-banner').textContent='🏆 '+winner.name+' νίκησε!';
+  document.getElementById('winner-sub').textContent=
+    winner.name===myName?'Συγχαρητήρια! Κέρδισες!':'Καλή προσπάθεια!';
+  renderLeaderboard('final-lb', state.players, null);
+
+  if(isHost){
+    document.getElementById('host-restart-wrap').classList.remove('hidden');
+    document.getElementById('guest-restart-wrap').classList.add('hidden');
+  } else {
+    document.getElementById('host-restart-wrap').classList.add('hidden');
+    document.getElementById('guest-restart-wrap').classList.remove('hidden');
+    // Guests poll for restart
+    startPollingRestart();
+  }
+}
+
+async function restartGame(){
+  // Reset scores, keep same players, new shuffled questions
+  await loadQuestions();
+  const meta = await sg('room:'+roomCode);
+  if(!meta) return;
+
+  // Reset all scores to 0
+  Object.keys(meta.players).forEach(pid => { meta.players[pid].score = 0; });
+
+  // New shuffled questions
+  const shuffled = shuffle([...allQuestions]);
+  const endMode = meta.settings.endMode;
+  const cap = endMode==='rounds' ? meta.settings.numRounds : 20;
+  const qs = shuffled.slice(0, cap).map(q=>({
+    q:q.q, a:q.answer, t:q.tolerance||0, u:q.unit||'', c:q.category||''
+  }));
+
+  meta.currentRound = 0;
+  meta.answers = {'_init':true};
+  meta.roundResults = null;
+  meta.status = 'question';
+  meta.lastUpdate = Date.now();
+
+  await ss('room:'+roomCode, meta);
+  await ss('room:'+roomCode+':q', qs);
+
+  gameState = {...meta, questions: qs.map(q=>({q:q.q,answer:q.a,tolerance:q.t,unit:q.u,category:q.c}))};
+  hasSubmitted = false;
+  renderGameRound();
+  showScreen('screen-game');
+  startPollingGame();
+}
+
+function startPollingRestart(){
+  stopPoll();
+  const check = async()=>{
+    const meta = await sg('room:'+roomCode);
+    if(!meta) return;
+    if(meta.status==='question'){
+      stopPoll();
+      // Reload questions from Firebase
+      const qs = await sg('room:'+roomCode+':q') || [];
+      gameState = {...meta, questions: qs.map(q=>({q:q.q,answer:q.a,tolerance:q.t,unit:q.u,category:q.c}))};
+      hasSubmitted = false;
+      showScreen('screen-game');
+      renderGameRound();
+      startPollingGame();
+    }
+  };
+  check();
+  pollInterval = setInterval(check, 2000);
+}
+
+function playAgain(){
+  stopPoll();stopTimer();
+  myName='';myId='';roomCode='';isHost=false;gameState=null;hasSubmitted=false;
+  showScreen('screen-lobby');
+}
+
+// ── INIT ──
+allQuestions = shuffle([...BUILTIN_QUESTIONS]);
+try {
+  const userAdded = JSON.parse(localStorage.getItem('range_user_questions')||'[]');
+  if(userAdded.length>0) allQuestions = shuffle([...BUILTIN_QUESTIONS, ...userAdded]);
+} catch(e){}
+
+// Show Firebase config warning if not set
+if(FIREBASE_URL.includes('YOUR-PROJECT')){
+  document.body.insertAdjacentHTML('afterbegin',
+    '<div style="background:#c0392b;color:#fff;padding:12px 16px;text-align:center;font-size:0.8rem;font-family:monospace">'+
+    '⚠ Δεν έχεις ορίσει Firebase URL! Άνοιξε το αρχείο και βάλε το δικό σου FIREBASE_URL.</div>');
+}
+</script>
+</body>
+</html>
