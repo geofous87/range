@@ -529,6 +529,9 @@ textarea{resize:vertical;min-height:72px;margin-bottom:13px}
   <div class="q-box" style="width:100%">
     <div class="q-category" id="q-category">—</div>
     <div class="q-text" id="q-text">Φορτώνεται...</div>
+    <div id="q-tolerance-hint" style="margin-top:10px;font-size:0.72rem;color:var(--muted);display:none">
+      📏 Αποδεκτή απόκλιση: <strong id="q-tolerance-text" style="color:var(--gold)"></strong>
+    </div>
     <div class="timer-wrap">
       <div class="timer-track"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
       <div class="timer-num" id="timer-num">60</div>
@@ -654,25 +657,25 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα km μήκος έχει ο ποταμός Βόλγας;",answer:3531,tolerance:50,unit:"km",category:"Γεωγραφία"},
   {q:"Πόσα νησιά έχει η Ελλάδα;",answer:6000,tolerance:500,unit:"",category:"Γεωγραφία"},
   // ── ΙΣΤΟΡΙΑ ──
-  {q:"Σε ποια χρονιά ανακαλύφθηκε η Αμερική από τον Κολόμβο;",answer:1492,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η Αμερική από τον Κολόμβο;",answer:1492,tolerance:5,unit:"",category:"Ιστορία"},
   {q:"Σε ποια χρονιά κατασκευάστηκε ο Παρθενώνας (π.Χ.);",answer:432,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά έγινε η Γαλλική Επανάσταση;",answer:1789,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έγινε η Γαλλική Επανάσταση;",answer:1789,tolerance:3,unit:"",category:"Ιστορία"},
   {q:"Πόσα χρόνια κράτησε η Ρωμαϊκή Αυτοκρατορία (Δυτική);",answer:503,tolerance:20,unit:"χρόνια",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά άρχισε ο Β' Παγκόσμιος Πόλεμος;",answer:1939,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά ξεκίνησε η Ελληνική Επανάσταση;",answer:1821,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά έπεσε το Βερολίνο (Β' Π.Π.);",answer:1945,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά έπεσε το Τείχος του Βερολίνου;",answer:1989,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά πέθανε ο Αλέξανδρος ο Μέγας (π.Χ.);",answer:323,tolerance:0,unit:"π.Χ.",category:"Ιστορία"},
-  {q:"Πόσα χρόνια κράτησε ο Τρωικός Πόλεμος (κατά παράδοση);",answer:10,tolerance:0,unit:"χρόνια",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά άρχισε ο Β' Παγκόσμιος Πόλεμος;",answer:1939,tolerance:2,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ξεκίνησε η Ελληνική Επανάσταση;",answer:1821,tolerance:1,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε το Βερολίνο (Β' Π.Π.);",answer:1945,tolerance:2,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε το Τείχος του Βερολίνου;",answer:1989,tolerance:1,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε ο Αλέξανδρος ο Μέγας (π.Χ.);",answer:323,tolerance:2,unit:"π.Χ.",category:"Ιστορία"},
+  {q:"Πόσα χρόνια κράτησε ο Τρωικός Πόλεμος (κατά παράδοση);",answer:10,tolerance:1,unit:"χρόνια",category:"Ιστορία"},
   {q:"Σε ποια χρονιά ιδρύθηκε η Ρώμη (π.Χ.) κατά παράδοση;",answer:753,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
   {q:"Σε ποια χρονιά πραγματοποιήθηκαν οι πρώτοι σύγχρονοι Ολυμπιακοί Αγώνες (Αθήνα);",answer:1896,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά ανακαλύφθηκε η πενικιλίνη;",answer:1928,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά ιδρύθηκε η ΕΕ (Συνθήκη Μάαστριχτ);",answer:1993,tolerance:0,unit:"",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά πέθανε ο Ναπολέων;",answer:1821,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ανακαλύφθηκε η πενικιλίνη;",answer:1928,tolerance:3,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η ΕΕ (Συνθήκη Μάαστριχτ);",answer:1993,tolerance:2,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά πέθανε ο Ναπολέων;",answer:1821,tolerance:2,unit:"",category:"Ιστορία"},
   {q:"Σε ποια χρονιά άρχισε η Βιομηχανική Επανάσταση (κατά προσέγγιση);",answer:1760,tolerance:20,unit:"",category:"Ιστορία"},
   {q:"Πόσα χρόνια κράτησε η Οθωμανική Αυτοκρατορία;",answer:623,tolerance:20,unit:"χρόνια",category:"Ιστορία"},
   {q:"Σε ποια χρονιά ιδρύθηκε το Βυζάντιο (Κωνσταντινούπολη);",answer:330,tolerance:5,unit:"μ.Χ.",category:"Ιστορία"},
-  {q:"Σε ποια χρονιά έπεσε η Κωνσταντινούπολη;",answer:1453,tolerance:0,unit:"",category:"Ιστορία"},
+  {q:"Σε ποια χρονιά έπεσε η Κωνσταντινούπολη;",answer:1453,tolerance:1,unit:"",category:"Ιστορία"},
   {q:"Σε ποια χρονιά γεννήθηκε ο Σωκράτης (π.Χ.);",answer:470,tolerance:5,unit:"π.Χ.",category:"Ιστορία"},
   // ── ΑΣΤΡΟΝΟΜΙΑ ──
   {q:"Πόσα εκατομμύρια km απέχει η Γη από τον Ήλιο;",answer:149.6,tolerance:2,unit:"εκ. km",category:"Αστρονομία"},
@@ -690,16 +693,16 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα εκατομμύρια km απέχει ο Άρης από τον Ήλιο;",answer:228,tolerance:5,unit:"εκ. km",category:"Αστρονομία"},
   {q:"Πόσες ώρες διαρκεί μια «μέρα» στον Δία;",answer:10,tolerance:1,unit:"ώρες",category:"Αστρονομία"},
   // ── ΒΙΟΛΟΓΙΑ ──
-  {q:"Πόσα οστά έχει το ανθρώπινο σώμα;",answer:206,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα οστά έχει το ανθρώπινο σώμα;",answer:206,tolerance:5,unit:"",category:"Βιολογία"},
   {q:"Πόσα cm είναι το μέσο ύψος ενός ενήλικα άντρα στην Ελλάδα;",answer:178,tolerance:3,unit:"cm",category:"Βιολογία"},
   {q:"Πόσους παλμούς κάνει η ανθρώπινη καρδιά ανά λεπτό (μέσος);",answer:75,tolerance:10,unit:"παλμοί/λεπτό",category:"Βιολογία"},
-  {q:"Πόσα δόντια έχει ένας ενήλικας;",answer:32,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα δόντια έχει ένας ενήλικας;",answer:32,tolerance:1,unit:"",category:"Βιολογία"},
   {q:"Πόσα χρόνια ζει κατά μέσο όρο ένας ελέφαντας;",answer:65,tolerance:10,unit:"χρόνια",category:"Βιολογία"},
   {q:"Πόσα km/h τρέχει το ταχύτερο χερσαίο ζώο (τσιτάχ);",answer:112,tolerance:5,unit:"km/h",category:"Βιολογία"},
   {q:"Πόσα εκατομμύρια ερυθρά αιμοσφαίρια έχει ένα mm³ αίμα;",answer:5,tolerance:0.5,unit:"εκ./mm³",category:"Βιολογία"},
   {q:"Πόσα cm/χρόνο μεγαλώνουν τα νύχια κατά μέσο όρο;",answer:3,tolerance:0.5,unit:"cm/χρόνο",category:"Βιολογία"},
   {q:"Πόσες ώρες κοιμάται κατά μέσο όρο ένας ενήλικας;",answer:7.5,tolerance:1,unit:"ώρες",category:"Βιολογία"},
-  {q:"Πόσα χρόμια (χρωμοσώματα) έχει ο άνθρωπος;",answer:46,tolerance:0,unit:"",category:"Βιολογία"},
+  {q:"Πόσα χρόμια (χρωμοσώματα) έχει ο άνθρωπος;",answer:46,tolerance:2,unit:"",category:"Βιολογία"},
   {q:"Πόσα λίτρα αίμα κυκλοφορούν στο ανθρώπινο σώμα;",answer:5,tolerance:0.5,unit:"λίτρα",category:"Βιολογία"},
   {q:"Πόσα χρόνια ζει κατά μέσο όρο μια χελώνα Γκαλαπάγκος;",answer:150,tolerance:20,unit:"χρόνια",category:"Βιολογία"},
   {q:"Πόσα km/h κολυμπά το ταχύτερο ψάρι (sailfish);",answer:110,tolerance:10,unit:"km/h",category:"Βιολογία"},
@@ -708,47 +711,47 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα μέτρα μήκος έχει το λεπτό έντερο;",answer:6,tolerance:1,unit:"μ.",category:"Βιολογία"},
   // ── ΦΥΣΙΚΗ & ΧΗΜΕΙΑ ──
   {q:"Πόσα Hz είναι η συχνότητα ήχου που ακούει ο άνθρωπος (μέγιστο);",answer:20000,tolerance:1000,unit:"Hz",category:"Φυσική"},
-  {q:"Ποια είναι η θερμοκρασία βρασμού του νερού (°C);",answer:100,tolerance:0,unit:"°C",category:"Φυσική"},
+  {q:"Ποια είναι η θερμοκρασία βρασμού του νερού (°C);",answer:100,tolerance:0.5,unit:"°C",category:"Φυσική"},
   {q:"Ποια είναι η θερμοκρασία τήξης του σιδήρου (°C);",answer:1538,tolerance:20,unit:"°C",category:"Φυσική"},
-  {q:"Πόσα στοιχεία υπάρχουν στον Περιοδικό Πίνακα;",answer:118,tolerance:0,unit:"",category:"Φυσική"},
+  {q:"Πόσα στοιχεία υπάρχουν στον Περιοδικό Πίνακα;",answer:118,tolerance:2,unit:"",category:"Φυσική"},
   {q:"Ποια είναι η πυκνότητα του χρυσού (g/cm³);",answer:19.3,tolerance:0.2,unit:"g/cm³",category:"Φυσική"},
   {q:"Ποια είναι η θερμοκρασία του απόλυτου μηδενός (°C);",answer:-273,tolerance:1,unit:"°C",category:"Φυσική"},
   {q:"Πόσα m/s² είναι η επιτάχυνση της βαρύτητας στη Γη;",answer:9.8,tolerance:0.1,unit:"m/s²",category:"Φυσική"},
-  {q:"Πόσα Hz έχει το ρεύμα σε Ευρώπη;",answer:50,tolerance:0,unit:"Hz",category:"Φυσική"},
+  {q:"Πόσα Hz έχει το ρεύμα σε Ευρώπη;",answer:50,tolerance:2,unit:"Hz",category:"Φυσική"},
   {q:"Ποιο είναι το ατομικό βάρος του χρυσού;",answer:197,tolerance:1,unit:"",category:"Φυσική"},
   {q:"Ποια είναι η θερμοκρασία τήξης του αλουμινίου (°C);",answer:660,tolerance:10,unit:"°C",category:"Φυσική"},
   {q:"Πόσα μικρόμετρα (μm) είναι ένα ανθρώπινο μαλλί;",answer:70,tolerance:20,unit:"μm",category:"Φυσική"},
   {q:"Πόσα volt έχει η πρίζα στην Ελλάδα;",answer:230,tolerance:5,unit:"V",category:"Φυσική"},
   // ── ΜΑΘΗΜΑΤΙΚΑ ──
   {q:"Ποιος είναι ο αριθμός π (με 4 δεκαδικά);",answer:3.1416,tolerance:0.0001,unit:"",category:"Μαθηματικά"},
-  {q:"Πόσο είναι το 2 υψωμένο στη 10η δύναμη;",answer:1024,tolerance:0,unit:"",category:"Μαθηματικά"},
-  {q:"Πόσο είναι το τετράγωνο ρίζα του 144;",answer:12,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 2 υψωμένο στη 10η δύναμη;",answer:1024,tolerance:2,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το τετράγωνο ρίζα του 144;",answer:12,tolerance:1,unit:"",category:"Μαθηματικά"},
   {q:"Πόσο είναι το εμβαδόν κύκλου ακτίνας 10;",answer:314,tolerance:2,unit:"",category:"Μαθηματικά"},
-  {q:"Πόσα είναι τα πρώτα αριθμοί κάτω από 100;",answer:25,tolerance:0,unit:"",category:"Μαθηματικά"},
-  {q:"Πόσο είναι το 13 στην 2η (13²);",answer:169,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσοι είναι οι πρώτοι αριθμοί κάτω από το 100;",answer:25,tolerance:1,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσο είναι το 13 στην 2η (13²);",answer:169,tolerance:1,unit:"",category:"Μαθηματικά"},
   {q:"Πόσο είναι ο χρυσός αριθμός φ (2 δεκαδικά);",answer:1.62,tolerance:0.01,unit:"",category:"Μαθηματικά"},
   {q:"Πόσο είναι ο αριθμός e (βάση φυσικού λογαρίθμου, 2 δεκ.);",answer:2.72,tolerance:0.01,unit:"",category:"Μαθηματικά"},
   {q:"Πόσο είναι το 15! (παραγοντικό 15) σε τρισεκατομμύρια;",answer:1.307,tolerance:0.01,unit:"τρισ.",category:"Μαθηματικά"},
-  {q:"Πόσες διαγώνιοι έχει ένα δεκάγωνο;",answer:35,tolerance:0,unit:"",category:"Μαθηματικά"},
+  {q:"Πόσες διαγώνιοι έχει ένα δεκάγωνο;",answer:35,tolerance:1,unit:"",category:"Μαθηματικά"},
   // ── ΤΕΧΝΟΛΟΓΙΑ ──
-  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο iPhone;",answer:2007,tolerance:0,unit:"",category:"Τεχνολογία"},
-  {q:"Σε ποια χρονιά ιδρύθηκε η Google;",answer:1998,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο iPhone;",answer:2007,tolerance:2,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Google;",answer:1998,tolerance:2,unit:"",category:"Τεχνολογία"},
   {q:"Πόσα GB ήταν η χωρητικότητα του πρώτου iPhone;",answer:4,tolerance:4,unit:"GB",category:"Τεχνολογία"},
-  {q:"Σε ποια χρονιά ιδρύθηκε η Apple;",answer:1976,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε η Apple;",answer:1976,tolerance:2,unit:"",category:"Τεχνολογία"},
   {q:"Πόσα εκατομμύρια χρήστες έχει το Facebook (2024, δις);",answer:3,tolerance:0.2,unit:"δις",category:"Τεχνολογία"},
-  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Android τηλέφωνο;",answer:2008,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Android τηλέφωνο;",answer:2008,tolerance:1,unit:"",category:"Τεχνολογία"},
   {q:"Πόσα transistors έχει ένα σύγχρονο CPU (δισ. κατά προσέγγιση, 2024);",answer:50,tolerance:20,unit:"δις",category:"Τεχνολογία"},
-  {q:"Σε ποια χρονιά ιδρύθηκε το Amazon;",answer:1994,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά ιδρύθηκε το Amazon;",answer:1994,tolerance:1,unit:"",category:"Τεχνολογία"},
   {q:"Πόσα GB δεδομένα παράγει η ανθρωπότητα ανά ημέρα (quintillion bytes ~ εκατομμύρια TB);",answer:2.5,tolerance:0.5,unit:"εκ. TB/μέρα",category:"Τεχνολογία"},
-  {q:"Σε ποια χρονιά εκτοξεύτηκε ο πρώτος τεχνητός δορυφόρος (Sputnik);",answer:1957,tolerance:0,unit:"",category:"Τεχνολογία"},
+  {q:"Σε ποια χρονιά εκτοξεύτηκε ο πρώτος τεχνητός δορυφόρος (Sputnik);",answer:1957,tolerance:5,unit:"",category:"Τεχνολογία"},
   {q:"Πόσα MHz ήταν ο επεξεργαστής του πρώτου IBM PC (1981);",answer:4.77,tolerance:0.1,unit:"MHz",category:"Τεχνολογία"},
   {q:"Σε ποια χρονιά δημιουργήθηκε το World Wide Web;",answer:1991,tolerance:1,unit:"",category:"Τεχνολογία"},
   // ── ΑΘΛΗΤΙΣΜΟΣ ──
-  {q:"Πόσα μέτρα είναι η πισίνα Ολυμπιακών Αγώνων;",answer:50,tolerance:0,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι η πισίνα Ολυμπιακών Αγώνων;",answer:50,tolerance:1,unit:"μ.",category:"Αθλητισμός"},
   {q:"Πόσα km τρέχουν οι αθλητές στον μαραθώνιο;",answer:42.195,tolerance:0.01,unit:"km",category:"Αθλητισμός"},
-  {q:"Πόσα λεπτά διαρκεί ένα ποδοσφαιρικό παιχνίδι;",answer:90,tolerance:0,unit:"λεπτά",category:"Αθλητισμός"},
+  {q:"Πόσα λεπτά διαρκεί ένα ποδοσφαιρικό παιχνίδι;",answer:90,tolerance:1,unit:"λεπτά",category:"Αθλητισμός"},
   {q:"Πόσα γκολ σκόραρε ο Ρονάλντο σε επίσημα παιχνίδια (2024);",answer:900,tolerance:30,unit:"",category:"Αθλητισμός"},
-  {q:"Σε ποια χρονιά διεξήχθη η πρώτη FIFA World Cup;",answer:1930,tolerance:0,unit:"",category:"Αθλητισμός"},
+  {q:"Σε ποια χρονιά διεξήχθη το πρώτο FIFA World Cup;",answer:1930,tolerance:2,unit:"",category:"Αθλητισμός"},
   {q:"Πόσα μέτρα είναι το ύψος του ιστού βόλεϊ (ανδρών);",answer:2.43,tolerance:0.01,unit:"μ.",category:"Αθλητισμός"},
   {q:"Πόσα χρόνια κάθε πόσα γίνεται η Ολυμπιάδα;",answer:4,tolerance:0,unit:"χρόνια",category:"Αθλητισμός"},
   {q:"Πόσο είναι το παγκόσμιο ρεκόρ 100 μέτρων (δευτερόλεπτα);",answer:9.58,tolerance:0.05,unit:"δευτ.",category:"Αθλητισμός"},
@@ -756,30 +759,30 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα γκολ πέτυχε ο Πελέ στη καριέρα του;",answer:765,tolerance:20,unit:"",category:"Αθλητισμός"},
   {q:"Πόσα cm ύψος είναι το δίχτυ τένις;",answer:91,tolerance:3,unit:"cm",category:"Αθλητισμός"},
   {q:"Πόσα km/h φτάνει η μπάλα σε ισχυρό σερβίς τένις;",answer:230,tolerance:20,unit:"km/h",category:"Αθλητισμός"},
-  {q:"Πόσα μέτρα είναι ο στίβος σε κλειστό στάδιο;",answer:200,tolerance:0,unit:"μ.",category:"Αθλητισμός"},
+  {q:"Πόσα μέτρα είναι ο στίβος σε κλειστό στάδιο;",answer:200,tolerance:5,unit:"μ.",category:"Αθλητισμός"},
   // ── ΚΙΝΗΜΑΤΟΓΡΑΦΟΣ & ΤΕΧΝΗ ──
   {q:"Σε ποια χρονιά κυκλοφόρησε το Titanic του Κάμερον;",answer:1997,tolerance:0,unit:"",category:"Σινεμά"},
   {q:"Πόσα λεπτά διαρκεί το Avengers: Endgame;",answer:181,tolerance:5,unit:"λεπτά",category:"Σινεμά"},
-  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Star Wars;",answer:1977,tolerance:0,unit:"",category:"Σινεμά"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το πρώτο Star Wars;",answer:1977,tolerance:2,unit:"",category:"Σινεμά"},
   {q:"Πόσα εκατομμύρια δολάρια κόστισε η παραγωγή του Avatar (2009);",answer:237,tolerance:20,unit:"εκ. $",category:"Σινεμά"},
   {q:"Σε ποια χρονιά ζωγράφισε ο Ντα Βίντσι τη Μόνα Λίζα;",answer:1503,tolerance:5,unit:"",category:"Τέχνη"},
-  {q:"Πόσα χρόνια χρειάστηκε ο Μιχαήλ Άγγελος για τη Σιξτίνα Παρεκκλήσι;",answer:4,tolerance:0,unit:"χρόνια",category:"Τέχνη"},
-  {q:"Σε ποια χρονιά γεννήθηκε ο Πικάσο;",answer:1881,tolerance:0,unit:"",category:"Τέχνη"},
+  {q:"Πόσα χρόνια χρειάστηκε ο Μιχαήλ Άγγελος για τη Σιξτίνα Παρεκκλήσι;",answer:4,tolerance:1,unit:"χρόνια",category:"Τέχνη"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Πικάσο;",answer:1881,tolerance:2,unit:"",category:"Τέχνη"},
   {q:"Πόσα εκατομμύρια δολάρια πουλήθηκε η «Φωνή» του Μουνκ (2012);",answer:120,tolerance:10,unit:"εκ. $",category:"Τέχνη"},
   {q:"Πόσα cm ύψος έχει η Μόνα Λίζα;",answer:77,tolerance:3,unit:"cm",category:"Τέχνη"},
   // ── ΜΟΥΣΙΚΗ ──
-  {q:"Σε ποια χρονιά κυκλοφόρησε το «Thriller» του Μάικλ Τζάκσον;",answer:1982,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Σε ποια χρονιά κυκλοφόρησε το «Thriller» του Μάικλ Τζάκσον;",answer:1982,tolerance:2,unit:"",category:"Μουσική"},
   {q:"Πόσα χρόνια ήταν ενεργοί οι Beatles ως ομάδα;",answer:10,tolerance:1,unit:"χρόνια",category:"Μουσική"},
-  {q:"Σε ποια χρονιά γεννήθηκε ο Μότσαρτ;",answer:1756,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Σε ποια χρονιά γεννήθηκε ο Μότσαρτ;",answer:1756,tolerance:3,unit:"",category:"Μουσική"},
   {q:"Πόσα εκατομμύρια άλμπουμ έχει πουλήσει η Μαντόνα (εκτιμ.);",answer:300,tolerance:30,unit:"εκ.",category:"Μουσική"},
-  {q:"Σε ποια χρονιά έγινε το Woodstock;",answer:1969,tolerance:0,unit:"",category:"Μουσική"},
+  {q:"Σε ποια χρονιά έγινε το Woodstock;",answer:1969,tolerance:2,unit:"",category:"Μουσική"},
   {q:"Πόσες νότες έχει η μουσική κλίμακα (Do Re Mi...);",answer:7,tolerance:0,unit:"",category:"Μουσική"},
-  {q:"Πόσα Hz έχει το Λα (A4) στο τυπικό κούρδισμα;",answer:440,tolerance:0,unit:"Hz",category:"Μουσική"},
+  {q:"Πόσα Hz έχει το Λα (A4) στο τυπικό κούρδισμα;",answer:440,tolerance:5,unit:"Hz",category:"Μουσική"},
   // ── ΟΙΚΟΝΟΜΙΑ ──
   {q:"Πόσα τρισεκατομμύρια δολάρια είναι το ΑΕΠ των ΗΠΑ (2024);",answer:27,tolerance:2,unit:"τρισ. $",category:"Οικονομία"},
   {q:"Πόσα εκατομμύρια δολάρια είναι η αξία της Apple (2024, τρισ.);",answer:3,tolerance:0.3,unit:"τρισ. $",category:"Οικονομία"},
   {q:"Πόσα τρισεκατομμύρια δολάρια είναι το ΑΕΠ της Κίνας (2024);",answer:17,tolerance:1,unit:"τρισ. $",category:"Οικονομία"},
-  {q:"Σε ποια χρονιά εισήχθη το ευρώ σε κυκλοφορία;",answer:2002,tolerance:0,unit:"",category:"Οικονομία"},
+  {q:"Σε ποια χρονιά εισήχθη το ευρώ σε κυκλοφορία;",answer:2002,tolerance:1,unit:"",category:"Οικονομία"},
   {q:"Πόσα δισεκατομμύρια δολάρια είναι η περιουσία του Έλον Μασκ (2024);",answer:200,tolerance:50,unit:"δις $",category:"Οικονομία"},
   {q:"Πόσα δισεκατομμύρια κέρδισε η Amazon το 2023;",answer:30,tolerance:5,unit:"δις $",category:"Οικονομία"},
   {q:"Πόσα τρισ. δολάρια είναι το παγκόσμιο ΑΕΠ (2024);",answer:105,tolerance:5,unit:"τρισ. $",category:"Οικονομία"},
@@ -788,7 +791,7 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα εκατομμύρια κατοίκους έχει η Αθήνα (μεγ. αστ.);",answer:3.15,tolerance:0.2,unit:"εκ.",category:"Ελλάδα"},
   {q:"Πόσα νησιά της Ελλάδας είναι κατοικημένα;",answer:227,tolerance:20,unit:"",category:"Ελλάδα"},
   {q:"Πόσα μέτρα ύψος έχει η Ακρόπολη (βράχος);",answer:156,tolerance:5,unit:"μ.",category:"Ελλάδα"},
-  {q:"Σε ποια χρονιά εντάχθηκε η Ελλάδα στην ΕΟΚ/ΕΕ;",answer:1981,tolerance:0,unit:"",category:"Ελλάδα"},
+  {q:"Σε ποια χρονιά εντάχθηκε η Ελλάδα στην ΕΟΚ/ΕΕ;",answer:1981,tolerance:2,unit:"",category:"Ελλάδα"},
   {q:"Πόσα km² είναι η Αττική;",answer:3808,tolerance:100,unit:"km²",category:"Ελλάδα"},
   {q:"Πόσους μαθητές έχει το μεγαλύτερο ελληνικό πανεπιστήμιο (ΕΚΠΑ);",answer:70000,tolerance:10000,unit:"",category:"Ελλάδα"},
   {q:"Πόσα χιλιόμετρα είναι η απόσταση Αθήνας - Κρήτης (Ηράκλειο);",answer:338,tolerance:20,unit:"km",category:"Ελλάδα"},
@@ -804,16 +807,16 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα γραμμάρια ζάχαρη έχει ένα κουτάκι Coca-Cola (330ml);",answer:35,tolerance:3,unit:"γρ.",category:"Τρόφιμα"},
   {q:"Πόσα χρόνια μπορεί να διατηρηθεί το μέλι;",answer:3000,tolerance:500,unit:"χρόνια",category:"Τρόφιμα"},
   // ── ΔΙΑΣΤΗΜΑ & ΑΕΡΟΠΟΡΙΑ ──
-  {q:"Σε ποια χρονιά πάτησε ο άνθρωπος στη Σελήνη;",answer:1969,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Σε ποια χρονιά πάτησε ο άνθρωπος στη Σελήνη;",answer:1969,tolerance:2,unit:"",category:"Διάστημα"},
   {q:"Πόσες μέρες χρειάζεται για να φτάσεις στη Σελήνη;",answer:3,tolerance:0.5,unit:"μέρες",category:"Διάστημα"},
   {q:"Πόσα km/h ταξιδεύει ο Διεθνής Διαστημικός Σταθμός;",answer:27600,tolerance:500,unit:"km/h",category:"Διάστημα"},
   {q:"Πόσα km πάνω από τη Γη είναι ο ΔΔΣ;",answer:408,tolerance:20,unit:"km",category:"Διάστημα"},
-  {q:"Σε ποια χρονιά εκτοξεύτηκε το Hubble Space Telescope;",answer:1990,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Σε ποια χρονιά εκτοξεύτηκε το Hubble Space Telescope;",answer:1990,tolerance:2,unit:"",category:"Διάστημα"},
   {q:"Πόσα km/h πετά ένα εμπορικό αεροπλάνο;",answer:900,tolerance:50,unit:"km/h",category:"Διάστημα"},
-  {q:"Σε ποια χρονιά πέταξαν για πρώτη φορά οι αδελφοί Ράιτ;",answer:1903,tolerance:0,unit:"",category:"Διάστημα"},
+  {q:"Σε ποια χρονιά πέταξαν για πρώτη φορά οι αδελφοί Ράιτ;",answer:1903,tolerance:2,unit:"",category:"Διάστημα"},
   {q:"Πόσα km/h φτάνει το Concorde;",answer:2179,tolerance:50,unit:"km/h",category:"Διάστημα"},
   // ── ΛΟΓΟΤΕΧΝΙΑ ──
-  {q:"Σε ποια χρονιά εκδόθηκε το πρώτο Harry Potter;",answer:1997,tolerance:0,unit:"",category:"Λογοτεχνία"},
+  {q:"Σε ποια χρονιά εκδόθηκε το πρώτο Harry Potter;",answer:1997,tolerance:2,unit:"",category:"Λογοτεχνία"},
   {q:"Πόσες σελίδες έχει το βιβλίο «Πόλεμος και Ειρήνη»;",answer:1225,tolerance:100,unit:"σελ.",category:"Λογοτεχνία"},
   {q:"Σε ποια χρονιά εκδόθηκε «Η Οδύσσεια» (κατά εκτίμηση π.Χ.);",answer:725,tolerance:25,unit:"π.Χ.",category:"Λογοτεχνία"},
   {q:"Πόσες γλώσσες έχει μεταφραστεί το Κοράνιο;",answer:114,tolerance:10,unit:"",category:"Λογοτεχνία"},
@@ -837,7 +840,7 @@ const BUILTIN_QUESTIONS = [
   {q:"Πόσα μέτρα ύψος έχει το Empire State Building;",answer:443,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
   {q:"Πόσα μέτρα ύψος έχει ο Burj Khalifa;",answer:828,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
   {q:"Πόσα χρόνια χρειάστηκαν για την κατασκευή του Κολοσσαίου;",answer:8,tolerance:1,unit:"χρόνια",category:"Αρχιτεκτονική"},
-  {q:"Σε ποια χρονιά χτίστηκε ο Πύργος του Άιφελ;",answer:1889,tolerance:0,unit:"",category:"Αρχιτεκτονική"},
+  {q:"Σε ποια χρονιά χτίστηκε ο Πύργος του Άιφελ;",answer:1889,tolerance:2,unit:"",category:"Αρχιτεκτονική"},
   {q:"Πόσα μέτρα ύψος έχει ο Πύργος της Πίζας;",answer:56,tolerance:2,unit:"μ.",category:"Αρχιτεκτονική"},
   {q:"Πόσα χρόνια χρειάστηκαν για την κατασκευή του Ταζ Μαχάλ;",answer:22,tolerance:1,unit:"χρόνια",category:"Αρχιτεκτονική"},
   {q:"Πόσα μέτρα ύψος έχει η Σαγράδα Φαμίλια (όταν ολοκληρωθεί);",answer:172,tolerance:5,unit:"μ.",category:"Αρχιτεκτονική"},
@@ -1455,6 +1458,15 @@ function renderGameRound(){
   // Question
   document.getElementById('q-category').textContent=q.category||'—';
   document.getElementById('q-text').textContent=q.q;
+  // Tolerance hint
+  const hintEl=document.getElementById('q-tolerance-hint');
+  const hintTxt=document.getElementById('q-tolerance-text');
+  if(q.tolerance>0){
+    hintTxt.textContent=`±${q.tolerance}${q.unit?' '+q.unit:''}`;
+  } else {
+    hintTxt.textContent='μόνο ακριβής απάντηση';
+  }
+  hintEl.style.display='block';
 
   // Reset inputs
   hasSubmitted=false;
